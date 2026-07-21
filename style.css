@@ -324,52 +324,14 @@ body {
 }
 
 /* 导航内部：Logo 和链接用 flex 并排，垂直居中 */
-/* 导航栏两端的树枝光影：图片与 style.css 位于同一目录。 */
-.navbar::before,
-.navbar::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    width: 300px;
-    height: 200px;
-    background-image: url("树枝光影.png");
-    background-repeat: no-repeat;
-    background-size: contain;
-    opacity: 0.15;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-    z-index: 0;
+/* 导航栏的“打破边界”装饰：图片与 style.css 位于同一目录。 */
+.navbar {
+    overflow: visible !important;
 }
 
-.navbar > * {
+.nav-bar {
     position: relative;
-    z-index: 1;
-}
-
-.navbar::before {
-    left: -20px;
-    height: 120px;
-    background-position: left bottom;
-    background-size: 100% auto;
-    transform-origin: left bottom;
-    animation: gentle-wind-left 12s ease-in-out infinite;
-}
-
-.navbar::after {
-    right: 0;
-    transform-origin: top right;
-    --branch-flip: scaleX(-1);
-    animation: gentle-wind 14s ease-in-out infinite;
-}
-
-@keyframes gentle-wind {
-    0%, 100% { transform: var(--branch-flip) rotate(0deg); }
-    50% { transform: var(--branch-flip) rotate(2deg); }
-}
-
-@keyframes gentle-wind-left {
-    0%, 100% { transform: scaleX(-1) rotate(0deg); }
-    50% { transform: scaleX(-1) rotate(2deg); }
+    overflow: visible !important;
 }
 
 .nav-container {
@@ -381,6 +343,8 @@ body {
 
 /* Logo 文字 */
 .logo {
+    display: inline-flex;
+    align-items: center;
     font-size: 22px;
     font-weight: 700;         /* 粗体，更像 Logo */
     color: #e67e22;           /* 暖橘色，主色调 */
@@ -388,6 +352,18 @@ body {
 }
 
 /* 导航链接组：也用 flex 水平排列 */
+.logo-icon {
+    width: 60px;
+    height: 60px;
+    margin-right: 8px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: contrast(1.2) brightness(1.05);
+    flex: 0 0 auto;
+    position: relative;
+    top: -2px;
+}
+
 .nav-links {
     display: flex;
     gap: 28px;                /* 每个链接之间间隔 28px */

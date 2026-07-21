@@ -64,6 +64,14 @@
     enforceTestAccountPasswords();
     initializeRoleTestAccounts();
 
+    function updateRoleBasedNavigation(user) {
+        var isWorker = user && user.role === "worker";
+        document.querySelectorAll('.nav-links a[href="list.html"], .nav-links a[href="feedback.html"]').forEach(function (link) {
+            link.style.display = isWorker ? "none" : "";
+            link.setAttribute("aria-hidden", String(isWorker));
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         const modal = document.querySelector(".login-modal");
         const loginTab = document.getElementById("loginTab");
@@ -486,6 +494,7 @@
 
             // dataService 与旧登录状态共用 currentUser；写入完整昵称、头像和角色。
             localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+            localStorage.setItem("role", user.role);
             localStorage.removeItem("isLoggedIn");
             localStorage.removeItem("userInfo");
             renderUser(user);
@@ -551,12 +560,16 @@
                     role: (getRegisteredUsers().find(function (user) { return user.phone === currentUser.phone; }) || {}).role || currentUser.role || "employer"
                 });
             localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
+            localStorage.setItem("role", currentUser.role);
             renderUser(currentUser);
+            updateRoleBasedNavigation(currentUser);
             hideModal();
         } else {
             localStorage.removeItem(CURRENT_USER_KEY);
+            localStorage.removeItem("role");
             localStorage.removeItem("isLoggedIn");
             localStorage.removeItem("userInfo");
+            updateRoleBasedNavigation(null);
             showModal();
         }
     });

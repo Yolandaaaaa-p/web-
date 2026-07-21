@@ -36,7 +36,7 @@
     <div class="main-content">
     <header class="navbar">
         <div class="container nav-container">
-            <a href="worker-index.html" class="logo">🏡 邻里互助</a>
+            <a href="worker-index.html" class="logo"><img class="logo-icon" src="团子落叶.jpg" alt="">邻里互助</a>
             <nav class="nav-links" aria-label="主导航">
                 <a href="worker-index.html">首页</a>
                 <a href="worker-list.html">找阿姨</a>
@@ -68,17 +68,19 @@
         <section class="form-section">
             <div class="container">
                 <div class="form-card">
-                    <div class="form-header">
-                        <span class="form-icon" aria-hidden="true">📝</span>
-                        <h2>服务人员入驻申请</h2>
-                        <p>请填写真实信息，社区工作人员将在 <strong>24 小时内</strong> 联系您</p>
-                    </div>
+                    <div class="application-summary">
+                        <div class="form-header">
+                            <span class="form-icon" aria-hidden="true">📝</span>
+                            <h2>服务人员入驻申请</h2>
+                            <p>请填写真实信息，社区工作人员将在 <strong>24 小时内</strong> 联系您</p>
+                        </div>
 
-                    <div id="existingSubmissionNotice" hidden>
-                        <h3 class="submission-warning-title">不可重复上交求职信息<span class="blink-mark">！</span></h3>
-                        <div class="form-actions">
-                            <div class="guide-arrow" aria-hidden="true">&#8595;</div>
-                            <button id="btn-edit-info" class="btn-primary edit-info-button" type="button">修改信息</button>
+                        <div id="existingSubmissionNotice" class="submission-notice" hidden>
+                            <h3 class="submission-warning-title">不可重复上交求职信息<span class="blink-mark">！</span></h3>
+                            <div class="form-actions">
+                                <div class="guide-arrow" aria-hidden="true">&#8595;</div>
+                                <button id="btn-edit-info" class="btn-primary edit-info-button" type="button">修改信息</button>
+                            </div>
                         </div>
                     </div>
 

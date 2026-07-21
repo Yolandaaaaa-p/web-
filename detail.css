@@ -25,33 +25,74 @@
 }
 
 .form-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     max-width: 760px;
     margin: 0 auto;
-    padding: 40px;
+    padding: 28px 40px 40px;
     border: 1px solid #f2ddca;
     border-radius: 24px;
-    background: #fff;
+    background-color: #fffaf6;
+    background-image:
+        linear-gradient(45deg, rgba(194, 140, 88, 0.025) 25%, transparent 25%, transparent 75%, rgba(194, 140, 88, 0.025) 75%),
+        linear-gradient(-45deg, rgba(194, 140, 88, 0.02) 25%, transparent 25%, transparent 75%, rgba(194, 140, 88, 0.02) 75%);
+    background-position: 0 0, 8px 8px;
+    background-size: 16px 16px;
     box-shadow: 0 12px 36px rgba(126, 75, 32, 0.1);
 }
 
+.form-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2394a85b' d='M54 8C28 10 12 24 12 48c18 0 36-16 42-40ZM13 49c11-15 23-24 36-31' stroke='%2394a85b' stroke-width='4' stroke-linecap='round' fill-rule='evenodd'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 22px bottom 26px;
+    background-size: 68px 68px;
+}
+
+.form-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.application-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+    margin-bottom: 28px;
+}
+
 .form-header {
-    margin-bottom: 32px;
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: left;
+}
+
+.form-card > .form-header {
+    margin-bottom: 28px;
     text-align: center;
 }
 
 .form-icon {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     font-size: 48px;
 }
 
 .form-header h2 {
-    margin-bottom: 8px;
+    margin: 0 0 8px;
     color: #333;
     font-size: 26px;
 }
 
 .form-header p {
+    margin: 0;
     color: #777;
     font-size: 14px;
 }
@@ -220,7 +261,12 @@
 }
 
 .submission-warning-title {
-    margin: 0 0 12px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 165, 0, 0.1);
+    border-radius: 8px;
+    background: #fff5e8;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
     color: #d7922c;
     text-align: center;
     font-size: clamp(24px, 3vw, 28px);
@@ -237,11 +283,22 @@
 }
 
 .submission-warning-title + .form-actions {
-    margin-top: 10px;
+    margin-top: 14px;
+}
+
+.submission-notice {
+    flex: 0 1 300px;
+    min-width: 230px;
+    padding-left: 32px;
+    border-left: 1px solid #f0ded0;
+}
+
+.submission-notice .form-actions {
+    margin-top: 0;
 }
 
 .guide-arrow {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     color: #9fb8c9;
     text-align: center;
     font-size: 42px;
@@ -252,6 +309,7 @@
 }
 
 .edit-info-button {
+    position: relative;
     display: block;
     width: 60%;
     max-width: 300px;
@@ -264,6 +322,18 @@
     font-size: 18px;
     font-weight: 700;
     transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.edit-info-button::after {
+    content: "";
+    position: absolute;
+    top: -13px;
+    right: -13px;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+    opacity: 0.5;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23dc8b72' d='M32 54 8 31C-3 19 4 5 17 5c7 0 12 4 15 10C35 9 40 5 47 5c13 0 20 14 9 26z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .edit-info-button:hover {
@@ -363,5 +433,18 @@ body.elder-mode .upload-tip {
     .avatar-upload {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .application-summary {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .submission-notice {
+        min-width: 0;
+        padding: 20px 0 0;
+        border-top: 1px solid #f0ded0;
+        border-left: 0;
     }
 }

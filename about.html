@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+    <script>
+        (function () {
+            var user = null;
+            try { user = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch (error) {}
+            var role = (user && user.role) || localStorage.getItem('role');
+            if (role !== 'employer') {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('role');
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('userInfo');
+                document.write('<style>body.force-employer-login > *:not(.login-modal) { display: none !important; }</style>');
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.body.classList.add('force-employer-login');
+                });
+                alert('账号身份与当前页面不符，请使用雇主账号重新登录！');
+            }
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>关于我们 — 邻里互助</title>
@@ -260,7 +278,7 @@
     <div class="main-content">
     <header class="navbar">
         <div class="container nav-container">
-            <a href="index.html" class="logo">🏡 邻里互助</a>
+            <a href="index.html" class="logo"><img class="logo-icon" src="团子落叶.jpg" alt="">邻里互助</a>
             <nav class="nav-links" aria-label="主导航">
                 <a href="index.html">首页</a>
                 <a href="list.html">找阿姨</a>

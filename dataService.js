@@ -201,11 +201,13 @@
         }
 
         write(STORAGE_KEYS.currentUser, user);
+        global.localStorage.setItem("role", user.role);
         return clone(user);
     }
 
     function logout() {
         global.localStorage.removeItem(STORAGE_KEYS.currentUser);
+        global.localStorage.removeItem("role");
         global.localStorage.removeItem("isLoggedIn");
         global.localStorage.removeItem("userInfo");
     }
