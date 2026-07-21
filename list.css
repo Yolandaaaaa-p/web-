@@ -1,3 +1,11 @@
+/* 筛选控件白色外盒：仅作用于 .filter-section 内的直接控件容器。 */
+.filter-section .filter-bar {
+    padding: 24px 32px;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: #ffffff;
+}
+
 /* ================================================
    list.css — 找阿姨 · 服务人员大厅页专属样式
    继承首页 style.css 的全局样式，这里只补充

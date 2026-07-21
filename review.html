@@ -240,6 +240,7 @@
         } catch (error) { /* localStorage 不可用时保持普通模式 */ }
     </script>
     <script src="avatar-utils.js"></script>
+    <script src="auntie-store.js"></script>
     <script src="elder-mode.js" defer></script>
     <script src="dataService.js" defer></script>
     <script src="auth.js" defer></script>
@@ -257,7 +258,7 @@
             <nav class="nav-links" aria-label="主导航">
                 <a href="index.html">首页</a>
                 <a href="list.html" class="active">找阿姨</a>
-                <a id="dynamic-nav-item" href="feedback.html">意见反馈</a>
+                <a href="feedback.html">服务与评价</a>
                 <a href="about.html">关于我们</a>
             </nav>
             <div class="nav-actions">
@@ -369,9 +370,10 @@
             window.location.href = "list.html";
         });
 
-        if (selectedAuntName) {
-            document.getElementById("reviewPageTitle").textContent = selectedAuntName + "的服务评价";
-            document.title = selectedAuntName + "的评价 — 邻里互助";
+        if (selectedAuntName || selectedAuntId) {
+            const pageName = selectedAuntName || "阿姨";
+            document.getElementById("reviewPageTitle").textContent = pageName + "的服务评价";
+            document.title = pageName + "的评价 — 邻里互助";
         }
 
         function readJson(key, fallback) {
@@ -381,6 +383,26 @@
             } catch (error) {
                 return fallback;
             }
+        }
+
+        // 评价中的作者资料是历史快照；优先从当前用户库读取最新昵称和头像。
+        function getLatestEmployerProfile(review) {
+            const employerId = review && (review.employerId || review.authorPhone);
+            const userLists = [
+                readJson("feedbackSystem.users", []),
+                readJson("registeredUsers", [])
+            ];
+            let employer = null;
+            userLists.some(function (users) {
+                if (!Array.isArray(users) || !employerId) return false;
+                employer = users.find(function (user) {
+                    return user && String(user.phone) === String(employerId);
+                });
+                return Boolean(employer);
+            });
+            const name = employer && employer.nickname || review.employerName || review.authorName || "热心雇主";
+            const avatar = employer && employer.avatar || review.employerAvatar || review.authorAvatar || window.generateAvatar(name);
+            return { name: name, avatar: avatar };
         }
 
         function getReviews() {
@@ -478,29 +500,29 @@
             }
 
             sortedReviews.forEach(function (review) {
+                const employer = getLatestEmployerProfile(review);
                 const card = document.createElement("article");
                 card.className = "review-card";
                 const authorRow = document.createElement("div");
                 authorRow.className = "review-author-row";
                 const avatar = document.createElement("img");
                 avatar.className = "review-author-avatar";
-                avatar.src = review.authorAvatar || window.generateAvatar(review.authorName || "雇主用户");
+                avatar.src = employer.avatar;
                 avatar.onerror = function () {
                     this.onerror = null;
-                    this.src = window.generateAvatar(review.authorName || "雇主用户");
+                    this.src = window.generateAvatar(employer.name);
                 };
-                avatar.alt = review.authorName + "的头像";
+                avatar.alt = employer.name + "的头像";
                 const meta = document.createElement("div");
                 meta.className = "review-author-meta";
                 meta.append(
-                    createTextElement("div", "review-author-name", review.authorName),
+                    createTextElement("div", "review-author-name", employer.name),
                     createTextElement("div", "review-date", review.date)
                 );
                 const stars = createTextElement("div", "review-stars", "★".repeat(review.stars) + "☆".repeat(5 - review.stars));
                 authorRow.append(avatar, meta, stars);
                 card.append(
                     authorRow,
-                    createTextElement("div", "review-target", "评价对象：" + review.auntName),
                     createTextElement("p", "review-content", review.content)
                 );
 

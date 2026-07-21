@@ -491,8 +491,13 @@
             renderUser(user);
             setMessage(loginError, "", false);
             hideModal();
-            if (user.role === "worker") window.location.href = "worker-index.html";
-            else if (user.role === "employer") window.location.href = "index.html";
+            if (user.role === "admin" || user.phone === ADMIN_PHONE) {
+                window.location.href = "admin-dashboard.html";
+            } else if (user.role === "worker") {
+                window.location.href = "worker-index.html";
+            } else {
+                window.location.href = "index.html";
+            }
         }
 
         loginTab.addEventListener("click", function () { switchPanel("login"); });

@@ -46,7 +46,7 @@
                 <a href="worker-index.html">首页</a>
                 <a href="worker-list.html" class="active" aria-current="page">找阿姨</a>
                 <a href="worker-apply.html">找工作</a>
-                <a href="worker-feedback.html">意见反馈</a>
+                <a href="worker-feedback.html">服务与评价</a>
                 <a href="worker-about.html">关于我们</a>
             </nav>
             <div class="nav-actions">
@@ -211,6 +211,7 @@
 
     <!-- =================== 数据源 =================== -->
     <script src="data.js"></script>
+    <script src="auntie-store.js"></script>
     <script src="mock-reviews.js"></script>
 
     <!-- =================== JavaScript =================== -->
@@ -221,24 +222,6 @@
     //    新增字段：居住小区、上班时间、从业年限
     // ====================================================
 
-    function readPublishedAunties() {
-        try {
-            const storedData = JSON.parse(localStorage.getItem("auntiesData") || "[]");
-            if (!Array.isArray(storedData)) return [];
-
-            // 陈桂芳不再参与展示；若她来自旧的用户发布缓存，同时清理持久化数据。
-            const cleanedData = storedData.filter(function (auntie) {
-                return auntie && String(auntie.name || "").trim() !== "陈桂芳";
-            });
-            if (cleanedData.length !== storedData.length) {
-                localStorage.setItem("auntiesData", JSON.stringify(cleanedData));
-            }
-            return cleanedData;
-        } catch (error) {
-            return [];
-        }
-    }
-
     function readCurrentUser() {
         try {
             return JSON.parse(localStorage.getItem("currentUser") || "null");
@@ -247,44 +230,8 @@
         }
     }
 
-    // 将测试服务者账号绑定到一条现有阿姨数据；重复执行不会产生重复记录。
-    function ensureTestWorkerFirst() {
-        const testPhone = "12345678909";
-        let storedData = readPublishedAunties();
-        let testWorker = storedData.find(function (auntie) {
-            return auntie && String(auntie.phone || "") === testPhone;
-        });
-
-        if (!testWorker) {
-            const sourceWorker = serviceData.find(function (auntie) {
-                return String(auntie.id) === "16";
-            }) || serviceData[0] || storedData[0];
-            if (!sourceWorker) return storedData;
-            testWorker = Object.assign({}, sourceWorker, {
-                name: "测试用户",
-                phone: testPhone,
-                avatar: "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23e5e7eb'/%3E%3Ccircle cx='100' cy='76' r='36' fill='%239ca3af'/%3E%3Cpath d='M38 184c5-40 28-62 62-62s57 22 62 62' fill='%239ca3af'/%3E%3C/svg%3E"
-            });
-        }
-
-        testWorker.name = "测试用户";
-        testWorker.phone = testPhone;
-
-        storedData = storedData.filter(function (auntie) {
-            return auntie !== testWorker && String(auntie.phone || "") !== testPhone &&
-                String(auntie.id) !== String(testWorker.id);
-        });
-        storedData.unshift(testWorker);
-        localStorage.setItem("auntiesData", JSON.stringify(storedData));
-        return storedData;
-    }
-
-    // 新报名数据在前，固定的50位服务人员数据在后。
-    const publishedAunties = ensureTestWorkerFirst();
-    const publishedIds = new Set(publishedAunties.map(function (auntie) { return String(auntie.id); }));
-    let allWorkers = [...publishedAunties, ...serviceData.filter(function (auntie) {
-        return !publishedIds.has(String(auntie.id));
-    })].filter(function (auntie) {
+    // 全站唯一数据源：首次进入会自动迁移旧 auntiesData 并补齐默认数据。
+    let allWorkers = window.AuntieStore.getAll(serviceData).filter(function (auntie) {
         return auntie && String(auntie.name || "").trim() !== "陈桂芳";
     });
     let isSortedByRating = sessionStorage.getItem("auntList.isSortedByRating") === "true";
@@ -514,8 +461,7 @@
             return;
         }
 
-        const publishedAunties = readPublishedAunties();
-        const target = publishedAunties.find(function (auntie) {
+        const target = allWorkers.find(function (auntie) {
             return String(auntie.id) === String(publishId);
         });
         if (!target || target.publisher !== currentUser.nickname) {
@@ -523,11 +469,8 @@
             return;
         }
 
-        const remainingAunties = publishedAunties.filter(function (auntie) {
-            return String(auntie.id) !== String(publishId);
-        });
-        localStorage.setItem("auntiesData", JSON.stringify(remainingAunties));
-        originalAuntsData = JSON.parse(JSON.stringify([...remainingAunties, ...serviceData].filter(function (auntie) {
+        window.AuntieStore.removeById(publishId, serviceData);
+        originalAuntsData = JSON.parse(JSON.stringify(window.AuntieStore.getAll(serviceData).filter(function (auntie) {
             return auntie && String(auntie.name || "").trim() !== "陈桂芳";
         })));
         applyRatingSortState();
@@ -537,6 +480,15 @@
     // ====================================================
     // 5️⃣ 绑定事件 + 页面初始化
     // ====================================================
+
+    // 另一页面更新 globalAuntieList 后，当前已打开的大厅立即重新读取唯一数据源。
+    window.addEventListener("storage", function (event) {
+        if (event.key !== window.AuntieStore.KEY) return;
+        originalAuntsData = window.AuntieStore.getAll(serviceData).filter(function (auntie) {
+            return auntie && String(auntie.name || "").trim() !== "陈桂芳";
+        });
+        applyRatingSortState();
+    });
 
     // 页面加载完成后，首次渲染全部数据
     window.addEventListener("load", function () {
