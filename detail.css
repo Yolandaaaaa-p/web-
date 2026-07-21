@@ -1,0 +1,367 @@
+/* detail.css — 阿姨入驻报名页 */
+
+.page-header {
+    padding: 48px 0;
+    text-align: center;
+    background: linear-gradient(135deg, #fff4e8, #fde1cf);
+}
+
+.page-header h1 {
+    margin-bottom: 12px;
+    color: #333;
+    font-size: 34px;
+}
+
+.page-header p {
+    max-width: 620px;
+    margin: 0 auto;
+    color: #6b625c;
+    font-size: 16px;
+}
+
+.form-section {
+    padding: 56px 0 72px;
+    background: #fffaf5;
+}
+
+.form-card {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px;
+    border: 1px solid #f2ddca;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 12px 36px rgba(126, 75, 32, 0.1);
+}
+
+.form-header {
+    margin-bottom: 32px;
+    text-align: center;
+}
+
+.form-icon {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 48px;
+}
+
+.form-header h2 {
+    margin-bottom: 8px;
+    color: #333;
+    font-size: 26px;
+}
+
+.form-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.form-header strong,
+.required {
+    color: #e66f1a;
+}
+
+.form-fieldset {
+    margin: 0 0 26px;
+    padding: 24px;
+    border: 1px solid #f0ded0;
+    border-radius: 16px;
+    background: #fffaf6;
+}
+
+.form-fieldset legend {
+    padding: 0 10px;
+    color: #b95716;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-row .form-group:last-child,
+.form-fieldset > .form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-group label,
+.avatar-controls label {
+    display: block;
+    margin-bottom: 7px;
+    color: #453d37;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select,
+.avatar-controls input[type="file"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #dfd0c4;
+    border-radius: 11px;
+    outline: none;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.avatar-controls input[type="file"]:focus {
+    border-color: #e67e22;
+    box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.14);
+}
+
+.form-group input.input-error {
+    border-color: #d93025;
+    box-shadow: 0 0 0 4px rgba(217, 48, 37, 0.12);
+}
+
+.form-group input.input-valid {
+    border-color: #2e9d62;
+    box-shadow: 0 0 0 4px rgba(46, 157, 98, 0.1);
+}
+
+.error-tip {
+    display: none;
+    margin-top: 6px;
+    color: #d93025;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.error-tip.show {
+    display: block;
+}
+
+.field-error {
+    display: block;
+    min-height: 20px;
+    margin-top: 6px;
+    color: #d93025;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.avatar-fieldset {
+    padding-bottom: 24px;
+}
+
+.avatar-upload {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.avatar-preview {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    flex: 0 0 80px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 3px solid #f2b37f;
+    border-radius: 50%;
+    background: #ffead8;
+    color: #9d5a27;
+    font-size: 38px;
+}
+
+.avatar-preview img {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-preview img.visible {
+    display: block;
+}
+
+.avatar-controls {
+    flex: 1;
+    min-width: 0;
+}
+
+.avatar-controls input[type="file"] {
+    padding: 9px;
+    background: #fff;
+}
+
+.avatar-controls input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #e67e22;
+    color: #fff;
+    cursor: pointer;
+}
+
+.upload-tip {
+    margin-top: 7px;
+    color: #8b8179;
+    font-size: 13px;
+}
+
+.form-actions {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.submission-warning-title {
+    margin: 0 0 12px;
+    color: #d7922c;
+    text-align: center;
+    font-size: clamp(24px, 3vw, 28px);
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.blink-mark {
+    display: inline-block;
+    color: red;
+    font-size: 1.15em;
+    font-weight: 900;
+    animation: blink-breathe 2s ease-in-out infinite;
+}
+
+.submission-warning-title + .form-actions {
+    margin-top: 10px;
+}
+
+.guide-arrow {
+    margin-bottom: 10px;
+    color: #9fb8c9;
+    text-align: center;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+    transform: scale(1.3, 0.7);
+    animation: guide-arrow-bounce 1.2s ease-in-out infinite;
+}
+
+.edit-info-button {
+    display: block;
+    width: 60%;
+    max-width: 300px;
+    margin: 0 auto;
+    padding: 14px 40px;
+    border: none;
+    border-radius: 25px;
+    outline: none;
+    box-shadow: 0 5px 12px rgba(139, 90, 43, 0.16);
+    font-size: 18px;
+    font-weight: 700;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.edit-info-button:hover {
+    filter: brightness(1.04);
+    transform: scale(1.05);
+    box-shadow: 0 8px 18px rgba(139, 90, 43, 0.22);
+}
+
+.edit-info-button:active {
+    transform: scale(0.98);
+}
+
+.edit-info-button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.22), 0 5px 12px rgba(139, 90, 43, 0.16);
+}
+
+@keyframes blink-breathe {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+}
+
+@keyframes guide-arrow-bounce {
+    0%, 100% {
+        transform: translateY(0) scale(1.3, 0.7);
+    }
+
+    50% {
+        transform: translateY(9px) scale(1.3, 0.7);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blink-mark,
+    .guide-arrow {
+        animation: none;
+    }
+}
+
+.btn-submit {
+    min-width: 220px;
+    border: 0;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+body.elder-mode .form-card {
+    max-width: 860px;
+}
+
+body.elder-mode .form-fieldset legend,
+body.elder-mode .form-group label,
+body.elder-mode .avatar-controls label {
+    font-size: 20px !important;
+}
+
+body.elder-mode .form-group input,
+body.elder-mode .form-group select,
+body.elder-mode .avatar-controls input {
+    padding: 15px 16px;
+    font-size: 19px !important;
+}
+
+body.elder-mode .field-error,
+body.elder-mode .upload-tip {
+    font-size: 17px !important;
+}
+
+@media (max-width: 700px) {
+    .form-section {
+        padding: 32px 0 48px;
+    }
+
+    .form-card {
+        padding: 26px 18px;
+        border-radius: 18px;
+    }
+
+    .form-fieldset {
+        padding: 20px 16px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .form-row .form-group:last-child {
+        margin-bottom: 20px;
+    }
+
+    .avatar-upload {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

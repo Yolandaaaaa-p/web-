@@ -1,0 +1,1247 @@
+/* ================================================
+   style.css — 邻里互助 · 社区家政对接平台
+   色调：暖橘色 + 干净白色，温馨亲切
+   ================================================ */
+
+/* ---------- 全局基础重置 ---------- */
+* {
+    margin: 0;               /* 去掉浏览器默认外边距 */
+    padding: 0;              /* 去掉浏览器默认内边距 */
+    box-sizing: border-box;  /* 让 padding 和 border 算在元素宽高内，布局更可控 */
+}
+
+html {
+    background-color: #f8e5cf;
+}
+
+body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    position: relative;
+    min-height: 100vh;
+    isolation: isolate;
+    background-color: transparent;
+    color: #333;                 /* 正文用深灰色，比纯黑柔和 */
+    line-height: 1.6;            /* 行高 1.6 倍，让大段文字更好阅读 */
+}
+
+/* ================================================
+   覆盖全站的固定背景与暖色粒子
+   背景若改为 JPG，请同步修改下方文件扩展名。
+   ================================================ */
+#global-fixed-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-image: url("浅色暖色卡通客厅.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+    pointer-events: none;
+}
+
+.bg-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 248, 240, 0.48),
+        rgba(255, 239, 224, 0.34),
+        rgba(78, 48, 25, 0.08)
+    );
+}
+
+.main-content {
+    position: relative;
+    z-index: 0;
+    min-height: 100vh;
+}
+
+/* Hero 只负责布局，背景已经抽离到全局固定层。 */
+.hero.hero-parallax,
+.page-header.hero-parallax,
+.about-hero.hero-parallax,
+.review-hero.hero-parallax {
+    position: relative;
+    display: grid;
+    min-height: 50vh;
+    padding: clamp(56px, 9vh, 110px) 20px;
+    place-items: center;
+    overflow: hidden;
+    background: transparent;
+    text-align: center;
+}
+
+.hero-parallax::before,
+.about-hero.hero-parallax::before {
+    display: none;
+}
+
+.about-hero.hero-parallax::after {
+    display: none;
+}
+
+.hero-parallax .hero-content {
+    position: relative;
+    z-index: 2;
+    width: min(900px, 100%);
+    margin: 0 auto;
+}
+
+.hero-parallax .hero-content h1 {
+    text-shadow: 0 2px 14px rgba(255, 255, 255, 0.85);
+}
+
+#particle-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    top: -12vh;
+    display: block;
+    border-radius: 55% 12% 55% 18%;
+    box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.38);
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+
+@keyframes fall {
+    0% {
+        transform: translate3d(-12px, -10vh, 0) rotate(0deg);
+    }
+    25% {
+        transform: translate3d(15px, 20vh, 0) rotate(85deg);
+    }
+    50% {
+        transform: translate3d(-10px, 45vh, 0) rotate(175deg);
+    }
+    75% {
+        transform: translate3d(18px, 70vh, 0) rotate(265deg);
+    }
+    100% {
+        transform: translate3d(-8px, 125vh, 0) rotate(360deg);
+    }
+}
+
+/*
+ * 玻璃卡片提示：为了看清底层固定背景，主要卡片采用半透明白色；
+ * backdrop-filter 会对卡片背后的客厅背景做柔和模糊。
+ */
+.feature-card,
+.worker-card,
+.filter-bar,
+.form-card,
+.review-panel,
+.assurance-card,
+.contact-panel {
+    background: rgba(255, 255, 255, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 12px 32px rgba(93, 58, 27, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.features,
+.worker-section,
+.filter-section,
+.form-section,
+.about-section,
+.contact-section {
+    background: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .particle {
+        animation-play-state: paused;
+    }
+}
+
+/* ================================================
+   全局悬浮互动小助手
+   ================================================ */
+#mascot-widget {
+    position: fixed;
+    right: 50px;
+    bottom: 50px;
+    z-index: 9000;
+    width: 110px;
+    height: 110px;
+    user-select: none;
+    touch-action: none;
+}
+
+#lottie-icon {
+    display: flex;
+    width: 80px;
+    height: 80px;
+    margin: 10px;
+    flex: 0 0 80px;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffe7c8, #f7b66d);
+    box-shadow: 0 9px 24px rgba(111, 67, 27, 0.25);
+    cursor: grab;
+}
+
+#lottie-icon svg {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100%;
+    max-height: 100%;
+    pointer-events: none;
+}
+
+#lottie-icon:active {
+    cursor: grabbing;
+}
+
+#lottie-icon:focus-visible {
+    outline: 3px solid rgba(230, 126, 34, 0.4);
+    outline-offset: 3px;
+}
+
+.speech-bubble {
+    position: absolute;
+    right: 20px;
+    bottom: calc(100% + 14px);
+    width: max-content;
+    max-width: min(260px, calc(100vw - 40px));
+    padding: 11px 15px;
+    border: 1px solid #f1d5b8;
+    border-radius: 15px 15px 4px 15px;
+    background: #fff;
+    color: #555;
+    box-shadow: 0 9px 24px rgba(75, 47, 21, 0.16);
+    font-size: 14px;
+    line-height: 1.55;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(7px) scale(0.96);
+    transform-origin: right bottom;
+    transition: opacity 0.22s, visibility 0.22s, transform 0.22s;
+    pointer-events: none;
+}
+
+.speech-bubble::after {
+    content: "";
+    position: absolute;
+    right: 13px;
+    top: 100%;
+    border: 8px solid transparent;
+    border-top-color: #fff;
+    border-right-width: 3px;
+}
+
+.speech-bubble.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.close-btn {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    z-index: 2;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    place-items: center;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #777;
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.close-btn:hover {
+    background: #e67e22;
+}
+
+@media (max-width: 600px) {
+    #mascot-widget {
+        right: 20px;
+        bottom: 24px;
+    }
+}
+
+
+/* ================================================
+   页面加载出场动画（@keyframes）
+   ================================================ */
+
+/* 从下方 50px 滑入 + 透明度从 0 到 1 */
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- 通用容器（居中 + 最大宽度） ---------- */
+.container {
+    max-width: 1100px;   /* 内容区最大宽 1100px，大屏上不会拉得太散 */
+    margin: 0 auto;      /* 左右 auto 实现水平居中 */
+    padding: 0 20px;     /* 左右加 20px 内边距，小屏上不贴边 */
+}
+
+/* ================================================
+   导航栏（水平排列，固定在顶部的错觉）
+   ================================================ */
+.navbar {
+    background-color: #fff;           /* 白色背景，干净 */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);  /* 底部一层淡阴影，让导航"浮"起来 */
+    position: sticky;                 /* 吸顶效果：滚动时导航栏黏在顶部 */
+    top: 0;                           /* 距离顶部 0，配合 sticky 使用 */
+    z-index: 999;                     /* 始终覆盖页面内的悬浮按钮和内容 */
+}
+
+/* 导航内部：Logo 和链接用 flex 并排，垂直居中 */
+.nav-container {
+    display: flex;            /* Flexbox 弹性布局，自动排成一行 */
+    justify-content: space-between;  /* 左右分开：Logo 在左，链接在右 */
+    align-items: center;      /* 垂直居中 */
+    height: 64px;             /* 给导航一个固定高度 */
+}
+
+/* Logo 文字 */
+.logo {
+    font-size: 22px;
+    font-weight: 700;         /* 粗体，更像 Logo */
+    color: #e67e22;           /* 暖橘色，主色调 */
+    text-decoration: none;    /* 去掉链接的下划线 */
+}
+
+/* 导航链接组：也用 flex 水平排列 */
+.nav-links {
+    display: flex;
+    gap: 28px;                /* 每个链接之间间隔 28px */
+}
+
+/* 单个导航链接 */
+.nav-links a {
+    text-decoration: none;    /* 去掉下划线 */
+    color: #555;              /* 中灰色 */
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s ease;  /* 鼠标悬停时颜色渐变，0.2 秒过渡 */
+}
+
+/* 鼠标悬停时变暖橘色 */
+.nav-links a:hover {
+    color: #e67e22;
+}
+
+/* 当前页高亮（首页） */
+.nav-links a.active {
+    color: #e67e22;
+    font-weight: 600;
+    border-bottom: 2px solid #e67e22;  /* 底部加一条暖橘色线，更像标签页 */
+    padding-bottom: 4px;
+}
+
+/* ---------- 导航栏右侧操作区与用户状态 ---------- */
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.nav-actions .elder-toggle {
+    margin-left: 0;
+}
+
+.user-info {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 86px;
+    color: #555;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    outline: none;
+}
+
+.user-info:focus-visible {
+    border-radius: 18px;
+    box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.18);
+}
+
+.user-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 300;
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 128px;
+    padding: 7px;
+    border: 1px solid #eee4da;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(67, 44, 23, 0.16);
+}
+
+/* 透明悬停桥：覆盖头像与菜单之间的 10px 间距，避免移入菜单时意外消失。 */
+.user-dropdown::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    width: 100%;
+    height: 12px;
+    content: "";
+}
+
+.user-info:hover .user-dropdown,
+.user-info:focus-within .user-dropdown {
+    display: flex;
+}
+
+.profile-button,
+.logout-button {
+    width: 100%;
+    padding: 9px 13px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #555;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.profile-button:hover,
+.profile-button:focus-visible,
+.logout-button:hover,
+.logout-button:focus-visible {
+    outline: none;
+    background: #fff1e3;
+    color: #d86f15;
+}
+
+/* ---------- 修改个人资料弹窗 ---------- */
+.profile-modal[hidden] {
+    display: none;
+}
+
+.profile-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 11000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(32, 24, 18, 0.62);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.profile-modal-card {
+    position: relative;
+    width: min(440px, 100%);
+    padding: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 22px;
+    background: #fffaf5;
+    box-shadow: 0 24px 70px rgba(55, 34, 18, 0.28);
+}
+
+.profile-modal-card h2 {
+    margin: 0 40px 5px 0;
+    color: #4b372c;
+    font-size: 25px;
+}
+
+.profile-modal-subtitle {
+    margin: 0 0 22px;
+    color: #806f65;
+    font-size: 14px;
+}
+
+.profile-modal-card label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #584238;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.profile-modal-card input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid #ead2c1;
+    border-radius: 12px;
+    outline: none;
+    color: #4b372c;
+    background: #fff;
+    font: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-modal-card input:focus {
+    border-color: #e67e22;
+    box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.13);
+}
+
+.profile-modal-card input:disabled {
+    color: #8d7d74;
+    background: #f3ece6;
+    cursor: not-allowed;
+}
+
+.profile-avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.profile-avatar-preview {
+    flex: 0 0 62px;
+    width: 62px;
+    height: 62px;
+    overflow: hidden;
+    border: 2px solid #f0d3be;
+    border-radius: 50%;
+    background: #f8e9dd;
+}
+
+.profile-avatar-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-modal-card .profile-avatar-upload {
+    min-height: 46px;
+    padding: 6px;
+    color: #806f65;
+    cursor: pointer;
+}
+
+.profile-avatar-upload::file-selector-button {
+    height: 32px;
+    margin-right: 10px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    color: #c45d2d;
+    background: #ffeadc;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.profile-save-button:disabled {
+    opacity: 0.58;
+    cursor: wait;
+}
+
+.profile-field-hint {
+    display: block;
+    min-height: 18px;
+    margin-top: 5px;
+    color: #927f73;
+    font-size: 12px;
+}
+
+.profile-error {
+    min-height: 22px;
+    margin: 10px 0 4px;
+    color: #b44732;
+    font-size: 13px;
+}
+
+.profile-save-button {
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(135deg, #ee9058, #c95d2b);
+    box-shadow: 0 9px 20px rgba(201, 93, 43, 0.22);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.profile-modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: #7f6c60;
+    background: #f5e9df;
+    cursor: pointer;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.profile-modal-close:hover,
+.profile-modal-close:focus-visible {
+    outline: none;
+    color: #c95d2b;
+    background: #fee2d2;
+}
+
+body.profile-modal-open {
+    overflow: hidden;
+}
+
+@media (max-width: 520px) {
+    .profile-modal-card {
+        padding: 26px 20px 22px;
+    }
+}
+
+.user-avatar,
+.user-placeholder {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex: 0 0 34px;
+}
+
+.user-avatar {
+    display: block;
+    object-fit: cover;
+    border: 2px solid #f2b477;
+    background: #fdf0e0;
+}
+
+.user-placeholder {
+    display: grid;
+    place-items: center;
+    background: #fdf0e0;
+    color: #e67e22;
+}
+
+/* ================================================
+   全局登录弹窗
+   ================================================ */
+body.login-locked {
+    overflow: hidden;
+}
+
+.login-modal[hidden] {
+    display: none;
+}
+
+.login-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(18, 20, 24, 0.78);
+    backdrop-filter: blur(3px);
+    overscroll-behavior: contain;
+}
+
+.login-card {
+    width: min(420px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 34px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+}
+
+.login-brand {
+    margin-bottom: 6px;
+    text-align: center;
+    font-size: 46px;
+}
+
+.login-card h2 {
+    color: #333;
+    text-align: center;
+    font-size: 27px;
+}
+
+.login-subtitle {
+    margin: 4px 0 24px;
+    color: #777;
+    text-align: center;
+    font-size: 14px;
+}
+
+.auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 24px;
+    padding: 4px;
+    border-radius: 12px;
+    background: #f7f2ec;
+}
+
+.auth-tab {
+    height: 42px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #777;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.auth-tab.active {
+    background: #fff;
+    color: #e67e22;
+    box-shadow: 0 3px 12px rgba(88, 56, 24, 0.1);
+}
+
+.auth-panel[hidden] {
+    display: none;
+}
+
+.field-spacing {
+    margin-top: 14px;
+}
+
+.login-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #444;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+    font: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-input:focus {
+    border-color: #e67e22;
+    box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.14);
+}
+
+.avatar-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+    padding: 14px;
+    border: 1px dashed #e6c29d;
+    border-radius: 12px;
+    background: #fffaf5;
+}
+
+.avatar-preview {
+    display: grid;
+    width: 70px;
+    height: 70px;
+    flex: 0 0 70px;
+    place-items: center;
+    overflow: hidden;
+    border: 2px solid #f2b477;
+    border-radius: 50%;
+    background: #fdf0e0;
+    color: #e67e22;
+    font-size: 30px;
+}
+
+.avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-upload-control {
+    min-width: 0;
+}
+
+.avatar-file-input {
+    display: block;
+    width: 100%;
+    color: #666;
+    font-size: 13px;
+}
+
+.avatar-file-input::file-selector-button {
+    margin-right: 8px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: #f3a35b;
+    color: #fff;
+    cursor: pointer;
+}
+
+.avatar-upload-control small {
+    display: block;
+    margin-top: 6px;
+    color: #999;
+    font-size: 11px;
+}
+
+.verify-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.get-code-button {
+    border: 1px solid #e67e22;
+    border-radius: 10px;
+    background: #fff8f1;
+    color: #d86f15;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.get-code-button:disabled {
+    border-color: #ccc;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.login-error {
+    min-height: 22px;
+    margin: 8px 0 4px;
+    color: #d93025;
+    font-size: 13px;
+}
+
+.login-error.success {
+    color: #178447;
+}
+
+.login-submit {
+    width: 100%;
+    height: 50px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #f39c3d, #e67e22);
+    color: #fff;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(230, 126, 34, 0.25);
+}
+
+.login-submit:hover {
+    filter: brightness(1.04);
+}
+
+@media (max-width: 820px) {
+    .nav-container {
+        height: auto;
+        min-height: 64px;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 18px;
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .user-info {
+        min-width: auto;
+    }
+}
+
+@media (max-width: 520px) {
+    .login-card {
+        padding: 26px 20px;
+    }
+
+    .verify-row {
+        grid-template-columns: minmax(0, 1fr) 104px;
+    }
+
+    .elder-toggle {
+        padding: 6px 10px;
+    }
+}
+
+/* ================================================
+   欢迎横幅区（Hero）
+   ================================================ */
+.hero {
+    background: linear-gradient(135deg, #fdf0e0, #fce4d6);  /* 从浅橘到更浅橘的渐变 */
+    padding: 80px 0;        /* 上下 80px 内边距，让横幅区显得宽敞 */
+    text-align: center;     /* 文字居中 */
+}
+
+/* Hero 区主标题：带出场动画 */
+.hero-content h1 {
+    font-size: 40px;
+    color: #333;
+    margin-bottom: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    /* ---- 出场动画 ---- */
+    animation: fadeInUp 0.8s ease both;  /* 0.8 秒完成，both 让结束后保持最终态 */
+}
+
+/* Hero 区的段落（打字机容器）：同样带出场动画，比标题晚 0.3 秒 */
+.hero-content .typewriter {
+    font-size: 18px;
+    color: #666;
+    max-width: 600px;       /* 限制段落宽度，大屏上不会太长 */
+    margin: 0 auto 32px;    /* 自动居中 + 底部留 32px 再放下面的按钮 */
+    min-height: 1.8em;      /* 保留最小高度，防止打字机写内容时布局跳动 */
+    animation: fadeInUp 0.8s ease 0.3s both;  /* 延迟 0.3s 再出现 */
+}
+
+/* 打字机光标：在文字末尾闪烁的 '|' */
+.typewriter::after {
+    content: "|";                /* 光标字符 */
+    color: #e67e22;              /* 暖橘色，和主色调一致 */
+    animation: blinkCursor 0.5s step-end infinite;  /* 0.5 秒闪烁一次 */
+}
+
+/* 打字完成后光标保持闪烁（JS 中会给 .done 类） */
+.typewriter.done::after {
+    content: "|";
+    color: #e67e22;
+    animation: blinkCursor 0.5s step-end infinite;
+}
+
+/* 光标闪烁关键帧 */
+@keyframes blinkCursor {
+    0%, 100% { opacity: 1; }   /* 不透明 = 显示光标 */
+    50%      { opacity: 0; }   /* 透明 = 光标消失 */
+}
+
+/* ---------- 按钮通用样式 ---------- */
+.hero-content .btn-primary,
+.hero-content .btn-secondary {
+    display: inline-block;          /* 行内块级元素，既能设宽高又能和文字同一行 */
+    padding: 14px 36px;             /* 内边距让按钮大一点，好点击 */
+    border-radius: 30px;            /* 圆角 30px，变成"胶囊"形状 */
+    text-decoration: none;          /* 去掉下划线 */
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 8px;                  /* 两个按钮之间留一点间距 */
+    transition: all 0.25s ease;     /* 悬停时的过渡动画 */
+}
+
+/* 主按钮：暖橘色实心 */
+.btn-primary {
+    background-color: #e67e22;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background-color: #cf6d17;      /* 悬停时深一点 */
+    transform: translateY(-2px);    /* 微微上移，增加交互感 */
+    box-shadow: 0 4px 12px rgba(230,126,34,0.3);
+}
+
+/* 次按钮：白色边框 */
+.btn-secondary {
+    background-color: #fff;
+    color: #e67e22;
+    border: 2px solid #e67e22;      /* 暖橘色边框 */
+}
+
+.btn-secondary:hover {
+    background-color: #e67e22;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* ================================================
+   服务特色区块
+   ================================================ */
+.features {
+    padding: 80px 0;        /* 上下留白 */
+    background-color: #fff; /* 白色背景，和 Hero 区隔开 */
+}
+
+/* 区块标题（"为什么选择邻里互助？"） */
+.section-title {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 48px;
+}
+
+/* 四个卡片的外层容器：用 grid 四列等宽 */
+.features-grid {
+    display: grid;                          /* 使用 CSS Grid 网格布局 */
+    grid-template-columns: repeat(4, 1fr);  /* 分成 4 列，每列等宽（1fr） */
+    gap: 24px;                              /* 卡片之间的间距 */
+}
+
+/* 单个特色卡片 */
+.feature-card {
+    background-color: #fefaf5;   /* 极浅暖色背景 */
+    padding: 36px 20px;
+    border-radius: 16px;         /* 卡片四个角圆润 */
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;  /* 悬停动画 */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    /* ---- 出场动画 ---- */
+    animation: fadeInUp 0.6s ease both;  /* 动画持续 0.6s */
+}
+
+/* 四个卡片的交错延迟：第一张无延迟，第二、三、四张依次延迟 0.15s */
+.features-grid .feature-card:nth-child(1) { animation-delay: 0.0s; }
+.features-grid .feature-card:nth-child(2) { animation-delay: 0.15s; }
+.features-grid .feature-card:nth-child(3) { animation-delay: 0.30s; }
+.features-grid .feature-card:nth-child(4) { animation-delay: 0.45s; }
+
+/* 悬停时卡片轻微上浮 + 加阴影，给用户反馈 */
+.feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+/* 卡片中的图标（emoji） */
+.feature-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+/* 卡片标题 */
+.feature-card h3 {
+    font-size: 20px;
+    color: #e67e22;             /* 暖橘色，和主色调一致 */
+    margin-bottom: 12px;
+}
+
+/* 卡片描述文字 */
+.feature-card p {
+    font-size: 14px;
+    color: #777;
+    line-height: 1.7;
+}
+
+/* ================================================
+   长辈模式切换按钮（放在导航栏右侧）
+   ================================================ */
+.elder-toggle {
+    background: none;                    /* 无背景 */
+    border: 1.5px solid #e67e22;        /* 暖橘色边框 */
+    color: #e67e22;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;                     /* 鼠标变小手，表示可点击 */
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+    white-space: nowrap;                 /* 防止文字换行 */
+    margin-left: 16px;                   /* 与导航链接之间留间距 */
+}
+
+.elder-toggle:hover {
+    background-color: #e67e22;
+    color: #fff;
+}
+
+/* 按钮激活状态（已开启长辈模式时） */
+.elder-toggle.active {
+    background-color: #e67e22;
+    color: #fff;
+}
+
+
+/* ================================================
+   长辈模式（elder-mode）
+   在 <body> 上添加 class="elder-mode" 即可激活
+   ================================================ */
+/* 仅在页面首帧初始化期间禁用过渡；JS 完成状态同步后会移除此类。 */
+.no-fouc,
+.no-fouc *,
+.no-fouc *::before,
+.no-fouc *::after {
+    transition: none !important;
+}
+
+/* 仅用于用户手动切换；首帧会被 .no-fouc 临时覆盖。 */
+body {
+    transition: font-size 0.3s ease, line-height 0.3s ease;
+}
+
+body.elder-mode {
+    font-size: 150%;          /* 所有字体放大 1.5 倍 */
+}
+
+body.elder-mode * {
+    /* 尽可能让所有元素都应用放大效果 */
+    /* inherit 表示继承父元素的 font-size，body 放大后就会逐层往下传 */
+    font-size: inherit;
+}
+
+/* 针对固定 px 值的特殊规则，加 !important 提高优先级，覆盖原始值 */
+body.elder-mode .hero-content h1 {
+    font-size: 48px !important;           /* 40px → 60px 约 1.5 倍 */
+}
+body.elder-mode .hero-content .typewriter {
+    font-size: 24px !important;           /* 18px → 27px */
+}
+body.elder-mode .section-title {
+    font-size: 34px !important;           /* 28px → 42px */
+}
+body.elder-mode .feature-card h3 {
+    font-size: 26px !important;           /* 20px → 30px */
+}
+body.elder-mode .feature-card p {
+    font-size: 18px !important;           /* 14px → 21px */
+}
+body.elder-mode .logo {
+    font-size: 28px !important;           /* 22px → 33px */
+}
+body.elder-mode .nav-links a {
+    font-size: 20px !important;           /* 15px → 22.5px */
+}
+body.elder-mode .btn-primary,
+body.elder-mode .btn-secondary {
+    font-size: 22px !important;           /* 16px → 24px */
+}
+
+/* 高对比度：文字颜色加深 */
+body.elder-mode {
+    color: #111;                           /* 正文从 #333 加深到近乎纯黑 */
+}
+body.elder-mode .hero-content h1 {
+    color: #111;
+}
+body.elder-mode .hero-content .typewriter {
+    color: #222;
+}
+body.elder-mode .feature-card p {
+    color: #333;                           /* 卡片描述从 #777 提亮到 #333 */
+}
+body.elder-mode .nav-links a {
+    color: #222;
+}
+body.elder-mode .footer {
+    color: #ddd;                           /* 页脚也从 #ccc 提亮一点 */
+}
+
+
+/* ================================================
+   页脚
+   ================================================ */
+.footer {
+    background-color: #333;
+    color: #ccc;
+    text-align: center;
+    padding: 24px 0;
+    font-size: 14px;
+}
+
+/* ================================================
+   响应式：小屏幕适配（屏幕宽度 ≤ 768px）
+   让卡片变成两列甚至一列，导航折行
+   ================================================ */
+@media (max-width: 768px) {
+
+    /* 导航改回纵向堆叠 */
+    .nav-container {
+        flex-direction: column;   /* 纵向排列 */
+        height: auto;             /* 取消固定高度 */
+        padding: 16px 20px;       /* 适当加一点内边距 */
+        gap: 12px;
+    }
+
+    .nav-links {
+        gap: 16px;                /* 间距缩小一点 */
+    }
+
+    /* Hero 区的标题调小一点，适合手机 */
+    .hero-content h1 {
+        font-size: 28px;
+    }
+
+    .hero-content p {
+        font-size: 16px;
+    }
+
+    /* 按钮各占一行（全宽），方便触屏点击 */
+    .hero-content .btn-primary,
+    .hero-content .btn-secondary {
+        display: block;
+        width: 80%;
+        margin: 12px auto;
+    }
+
+    /* 原来四列的 grid 改成两列 */
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* 再小一点的屏幕（手机窄屏）改为单列 */
+@media (max-width: 480px) {
+    .features-grid {
+        grid-template-columns: 1fr;   /* 只剩一列，卡片纵向堆叠 */
+    }
+}
+
+/* 注册角色选择 */
+.auth-extra-field { margin: 14px 0 0; }
+.auth-registration-extra { margin-top: 14px; }
+.role-selector { margin: 16px 0 4px; padding: 0; border: 0; }
+.role-selector legend { margin-bottom: 9px; color: #5e4a3d; font-size: 14px; font-weight: 750; }
+.role-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.role-card { position: relative; cursor: pointer; }
+.role-card input { position: absolute; opacity: 0; pointer-events: none; }
+.role-card-content { display: grid; gap: 4px; min-height: 76px; padding: 13px; border: 1px solid #ead8ca; border-radius: 14px; color: #725d50; background: rgba(255,250,246,.82); transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease; }
+.role-card-content strong { font-size: 14px; }.role-card-content small { color: #99877b; font-size: 12px; }
+.role-card input:checked + .role-card-content { border-color: #ed8b53; color: #b95728; background: #fff0e4; box-shadow: 0 7px 18px rgba(201,93,43,.13); transform: translateY(-1px); }
+.role-card input:focus-visible + .role-card-content { outline: 3px solid rgba(233,120,63,.2); outline-offset: 2px; }
+@media (max-width: 480px) { .role-card-grid { grid-template-columns: 1fr; } }

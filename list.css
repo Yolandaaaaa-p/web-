@@ -1,0 +1,692 @@
+/* ================================================
+   list.css — 找阿姨 · 服务人员大厅页专属样式
+   继承首页 style.css 的全局样式，这里只补充
+   筛选控制台、人员卡片网格等专属规则
+   ================================================ */
+
+/* ---------- 页面标题区 ---------- */
+.page-header {
+    background: linear-gradient(135deg, #fdf0e0, #fce4d6); /* 同首页 Hero 渐变，保持统一 */
+    padding: 48px 0;
+    text-align: center;
+}
+
+.page-header h1 {
+    font-size: 32px;
+    color: #333;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.page-header p {
+    font-size: 16px;
+    color: #666;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* ================================================
+   筛选控制台
+   ================================================ */
+.filter-section {
+    background-color: #f8f4ef;   /* 比白色深一丁点的暖灰，与浅米色协调 */
+    padding: 28px 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+    box-shadow: none;
+}
+
+/* filter-bar 使用 flex 换行布局，子项自动排列 */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;              /* 空间不够时折行 */
+    align-items: flex-end;        /* 底部对齐，让标签和下拉/输入/按钮底边齐平 */
+    gap: 16px 24px;               /* 行间距 16px，列间距 24px */
+}
+
+/* 单个筛选项（label + 控件） */
+.filter-item {
+    display: flex;
+    flex-direction: column;       /* label 在上，控件在下 */
+    gap: 6px;
+}
+
+/* 筛选项的 label 文字 */
+.filter-item label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+}
+
+/* 下拉菜单和数字输入框统一样式 */
+.filter-item select,
+.filter-item input[type="number"] {
+    padding: 8px 12px;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    background-color: #fff;
+    color: #333;
+    min-width: 130px;             /* 给控件一个最小宽度，整齐 */
+    outline: none;                /* 去掉默认聚焦蓝框，自定义 */
+    transition: border-color 0.2s;
+}
+
+/* 聚焦时边框变暖橘色 */
+.filter-item select:focus,
+.filter-item input[type="number"]:focus {
+    border-color: #e67e22;
+}
+
+/* 去除 number 输入框右侧的上下箭头（视觉更干净） */
+.filter-item input[type="number"]::-webkit-inner-spin-button,
+.filter-item input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* 筛选按钮容器：把按钮组推到右侧 */
+.filter-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;            /* 把自己推到 flex 容器的右侧 */
+}
+
+/* 重置按钮 */
+.btn-reset {
+    background: none;
+    border: 1.5px solid #ccc;
+    color: #888;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.btn-reset:hover {
+    border-color: #e67e22;
+    color: #e67e22;
+}
+
+/* 确认筛选按钮（复用 style.css 的 .btn-primary） */
+.btn-filter {
+    border: none;
+    cursor: pointer;
+    padding: 8px 24px !important;
+    font-size: 15px !important;
+}
+
+.sort-btn-wrapper {
+    position: relative;
+    display: inline-block;
+    margin-left: 10px;
+}
+
+.filter-btn {
+    padding: 9px 18px;
+    border: 1px solid #f0b987;
+    border-radius: 30px;
+    color: #c86420;
+    background: rgba(255, 249, 244, 0.92);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    transition: color 0.25s ease, background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.filter-btn:hover,
+.filter-btn:focus-visible {
+    color: #fff;
+    background: linear-gradient(135deg, #FF9A44, #F27A1A);
+    box-shadow: 0 7px 16px rgba(242, 122, 26, 0.22);
+    transform: translateY(-1px);
+}
+
+.filter-btn.active,
+.filter-btn.active:hover,
+.filter-btn.active:focus-visible {
+    background: #FF9A44;
+    color: white;
+    border-color: #FF9A44;
+    box-shadow: 0 7px 16px rgba(242, 122, 26, 0.28);
+}
+
+.custom-tooltip {
+    visibility: hidden;
+    opacity: 0;
+    width: 200px;
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #FF9A44;
+    text-align: center;
+    border-radius: 8px;
+    padding: 8px 12px;
+    position: absolute;
+    z-index: 100;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid #ffe5d0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.custom-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -6px;
+    border-width: 6px;
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.95) transparent transparent transparent;
+}
+
+.sort-btn-wrapper:hover .custom-tooltip,
+.sort-btn-wrapper:focus-within .custom-tooltip {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- 空结果提示（筛选无结果时显示） ---------- */
+.aunt-search { display:flex; width:min(100%,620px); margin:0 auto 30px; padding:7px; border:1px solid rgba(255,255,255,.9); border-radius:18px; background:rgba(255,255,255,.78); box-shadow:0 12px 30px rgba(91,58,32,.1); backdrop-filter:blur(12px); }
+.aunt-search input { flex:1; min-width:0; padding:12px 15px; border:0; border-radius:12px; outline:0; color:#42352d; background:#f8f6f3; box-shadow:inset 0 2px 5px rgba(66,45,30,.055); font:inherit; }
+.aunt-search input::placeholder { color:#a3978e; }.aunt-search input:focus { box-shadow:inset 0 2px 5px rgba(66,45,30,.04),0 0 0 3px rgba(230,126,34,.12); }
+.aunt-search button { flex:none; margin-left:7px; padding:0 25px; border:0; border-radius:12px; color:#fff; background:linear-gradient(135deg,#ef955f,#cf641d); box-shadow:0 7px 16px rgba(207,100,29,.2); cursor:pointer; font:inherit; font-weight:750; }
+.aunt-search button:hover { transform:translateY(-1px); box-shadow:0 9px 20px rgba(207,100,29,.27); }
+.empty-result {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 0;
+}
+
+.empty-result p {
+    font-size: 20px;
+    color: #666;
+}
+
+.empty-result .empty-hint {
+    font-size: 14px;
+    color: #aaa;
+    margin-top: 8px;
+}
+
+/* ---------- 人员卡片网格 ---------- */
+.worker-section {
+    padding: 48px 0;
+    margin-top: -1px;             /* 弥合浏览器亚像素渲染可能产生的细线 */
+    background-color: #fff;
+}
+
+/* 网格容器：CSS Grid 三列等宽 */
+.worker-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);  /* 3 列，等宽 */
+    gap: 24px;                               /* 卡片之间的间距 */
+}
+
+/* 加载中的提示文字 */
+.loading-text {
+    grid-column: 1 / -1;       /* 跨所有列居中 */
+    text-align: center;
+    font-size: 18px;
+    color: #999;
+    padding: 80px 0;
+}
+
+/* ---------- 单张人员卡片 ---------- */
+.worker-card {
+    position: relative;
+    background-color: #fefaf5;       /* 极浅暖色，同首页特色卡片 */
+    border-radius: 16px;
+    padding: 28px 20px 24px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    transition: transform 0.3s, box-shadow 0.3s;
+    /* 出场动画：复用主页的 fadeInUp，让卡片加载时也优雅滑入 */
+    animation: fadeInUp 0.6s ease both;
+}
+
+.btn-delete-publish {
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px 14px;
+    border: 1px solid #dc5a52;
+    border-radius: 9px;
+    background: #fff2f1;
+    color: #c63f37;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s;
+}
+
+.btn-delete-publish:hover {
+    background: #d9534f;
+    color: #fff;
+}
+
+/* grid 容器中第 1~12 个卡片交错延迟，呈现逐张弹入的效果 */
+.worker-grid .worker-card:nth-child(1)  { animation-delay: 0.00s; }
+.worker-grid .worker-card:nth-child(2)  { animation-delay: 0.06s; }
+.worker-grid .worker-card:nth-child(3)  { animation-delay: 0.12s; }
+.worker-grid .worker-card:nth-child(4)  { animation-delay: 0.18s; }
+.worker-grid .worker-card:nth-child(5)  { animation-delay: 0.24s; }
+.worker-grid .worker-card:nth-child(6)  { animation-delay: 0.30s; }
+.worker-grid .worker-card:nth-child(7)  { animation-delay: 0.36s; }
+.worker-grid .worker-card:nth-child(8)  { animation-delay: 0.42s; }
+.worker-grid .worker-card:nth-child(9)  { animation-delay: 0.48s; }
+.worker-grid .worker-card:nth-child(10) { animation-delay: 0.54s; }
+.worker-grid .worker-card:nth-child(11) { animation-delay: 0.60s; }
+.worker-grid .worker-card:nth-child(12) { animation-delay: 0.66s; }
+
+/* 卡片悬浮上浮效果 */
+.worker-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+}
+
+/* ---------- 卡片内部元素 ---------- */
+
+/* 头像 — 超大 emoji */
+/* 真人头像：圆形裁剪，保证人脸比例正常不变形 */
+.person-avatar {
+    width: 80px;               /* 固定宽度 */
+    height: 80px;              /* 固定高度，与宽一致实现正方形 */
+    border-radius: 50%;        /* 50% 圆角 = 正圆形 */
+    object-fit: cover;         /* 裁切多余部分，防止图片拉伸变形 */
+    display: inline-block;     /* 行内块级，便于居中等外部布局 */
+    margin-bottom: 12px;
+    border: 3px solid #f0e0d0; /* 浅暖色边框，增加精致感 */
+}
+
+/* 姓名 + 年龄 */
+.worker-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.worker-age {
+    font-size: 14px;
+    font-weight: 400;
+    color: #888;
+}
+
+/* 服务类型 */
+.worker-service {
+    font-size: 14px;
+    color: #e67e22;           /* 暖橘色突出 */
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+/* 时薪 */
+.worker-rate {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 6px;
+}
+
+.worker-rate strong {
+    color: #e67e22;
+    font-size: 20px;          /* 让金额数字更大，显眼 */
+}
+
+/* 元数据行：小区 + 上班时间 + 从业年限 */
+.worker-meta {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+/* 个人优势 */
+.worker-strength {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    min-height: 2.4em;        /* 保持高度一致，防止文字长短不齐 */
+}
+
+/* 预约按钮 */
+.worker-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* 服务者端没有预约操作，评价入口独占操作区并保持卡片底部整齐。 */
+.worker-page .worker-actions {
+    min-height: 42px;
+    align-items: center;
+}
+
+.worker-page .btn-review {
+    display: inline-flex;
+    width: min(100%, 220px);
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.btn-book {
+    background-color: #e67e22;
+    color: #fff;
+    border: none;                      /* 去掉默认边框 */
+    padding: 10px 28px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;                   /* 鼠标变小手 */
+    transition: background-color 0.25s, transform 0.2s;
+}
+
+.btn-review {
+    padding: 9px 20px;
+    border: 1.5px solid #e67e22;
+    border-radius: 30px;
+    color: #d86f15;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.25s, color 0.25s, transform 0.2s;
+}
+
+.btn-review:hover {
+    background: #fff1e3;
+    transform: translateY(-1px);
+}
+
+.btn-book:hover {
+    background-color: #cf6d17;
+    transform: translateY(-1px);
+}
+
+/* ================================================
+   长辈模式适配（继承首页 .elder-mode 样式）
+   ================================================ */
+/* 长辈模式下头像适当放大，方便视力不好的长辈辨认 */
+body.elder-mode .person-avatar {
+    width: 110px !important;
+    height: 110px !important;
+}
+
+body.elder-mode .worker-card {
+    font-size: 1.5em !important;
+}
+
+body.elder-mode .worker-name {
+    font-size: 28px !important;
+}
+
+body.elder-mode .worker-service {
+    font-size: 20px !important;
+}
+
+body.elder-mode .worker-rate strong {
+    font-size: 28px !important;
+}
+
+body.elder-mode .worker-meta {
+    font-size: 18px !important;
+    color: #444 !important;
+}
+
+body.elder-mode .worker-strength {
+    font-size: 18px !important;
+    color: #333 !important;
+}
+
+body.elder-mode .btn-book {
+    font-size: 20px !important;
+    padding: 14px 36px !important;
+}
+
+body.elder-mode .btn-review {
+    padding: 13px 26px !important;
+    font-size: 20px !important;
+}
+
+/* 长辈模式下的筛选控件 */
+body.elder-mode .filter-item label {
+    font-size: 18px !important;
+}
+
+body.elder-mode .filter-item select,
+body.elder-mode .filter-item input[type="number"] {
+    font-size: 18px !important;
+    padding: 10px 14px !important;
+    min-width: 160px !important;
+}
+
+body.elder-mode .btn-reset {
+    font-size: 18px !important;
+}
+
+/* ================================================
+   线下面谈预约模态框
+   ================================================ */
+body.modal-open {
+    overflow: hidden;
+}
+
+.booking-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.booking-modal.visible {
+    display: flex;
+}
+
+.booking-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 14, 10, 0.58);
+    backdrop-filter: blur(2px);
+}
+
+.booking-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 500px);
+    padding: 34px;
+    border: 1px solid #f2d8c3;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 22px 60px rgba(44, 25, 10, 0.28);
+    animation: bookingModalIn 0.22s ease-out;
+}
+
+@keyframes bookingModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.booking-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #8d7c70;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.booking-close:hover {
+    background: #fff1e6;
+    color: #d56618;
+}
+
+.booking-header {
+    margin-bottom: 26px;
+    text-align: center;
+}
+
+.booking-icon {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 42px;
+}
+
+.booking-header h2 {
+    margin-bottom: 8px;
+    color: #3d332c;
+    font-size: 25px;
+}
+
+.booking-header p {
+    color: #7c7067;
+    font-size: 14px;
+}
+
+.booking-field {
+    margin-bottom: 18px;
+}
+
+.booking-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #4c4038;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.booking-field input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #dfd0c4;
+    border-radius: 10px;
+    outline: none;
+    background: #fffaf6;
+    color: #333;
+    font: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.booking-field input:focus {
+    border-color: #e67e22;
+    box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.13);
+}
+
+.booking-error {
+    min-height: 20px;
+    color: #d93025;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.booking-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.booking-cancel,
+.booking-confirm {
+    padding: 10px 24px;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.booking-cancel {
+    border: 1.5px solid #d8cdc5;
+    background: #fff;
+    color: #74675f;
+}
+
+.booking-confirm {
+    border: 1.5px solid #e67e22;
+    background: #e67e22;
+    color: #fff;
+}
+
+.booking-confirm:hover {
+    border-color: #cf6d17;
+    background: #cf6d17;
+}
+
+body.elder-mode .booking-dialog {
+    width: min(100%, 620px);
+}
+
+body.elder-mode .booking-header h2 {
+    font-size: 30px !important;
+}
+
+body.elder-mode .booking-header p,
+body.elder-mode .booking-field label,
+body.elder-mode .booking-field input,
+body.elder-mode .booking-error,
+body.elder-mode .booking-cancel,
+body.elder-mode .booking-confirm {
+    font-size: 19px !important;
+}
+
+/* ================================================
+   响应式：小屏幕
+   ================================================ */
+@media (max-width: 768px) {
+    .worker-grid {
+        grid-template-columns: repeat(2, 1fr);  /* 平板：两列 */
+    }
+
+    /* 筛选区域在小屏上按钮换行 */
+    .filter-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .worker-grid {
+        grid-template-columns: 1fr;             /* 手机：单列 */
+    }
+
+    .filter-item select,
+    .filter-item input[type="number"] {
+        min-width: 100%;
+    }
+
+    .booking-dialog {
+        padding: 30px 20px 24px;
+    }
+
+    .booking-actions {
+        flex-direction: column-reverse;
+    }
+
+    .booking-cancel,
+    .booking-confirm {
+        width: 100%;
+    }
+}

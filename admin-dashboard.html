@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="邻里互助意见反馈管理员控制台">
+    <title>反馈管理控制台｜邻里互助</title>
+
+    <!-- Favicon：复用导航栏中的房子 Logo -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='85' font-size='85'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin-dashboard.css">
+    <script>
+        try {
+            if (localStorage.getItem("isElderlyMode") === "true") {
+                document.documentElement.classList.add("elder-mode");
+                new MutationObserver(function (_, observer) {
+                    if (document.body) {
+                        document.body.classList.add("elder-mode");
+                        observer.disconnect();
+                    }
+                }).observe(document.documentElement, { childList: true });
+            }
+        } catch (error) { /* localStorage 不可用时保持普通模式 */ }
+    </script>
+    <script src="avatar-utils.js"></script>
+    <script src="elder-mode.js" defer></script>
+    <script src="dataService.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="parallax.js" defer></script>
+    <script src="admin-dashboard.js" defer></script>
+</head>
+<body class="no-fouc">
+    <div id="global-fixed-bg" aria-hidden="true">
+        <div class="bg-overlay"></div>
+        <div id="particle-layer"></div>
+    </div>
+    <div class="main-content">
+
+    <!-- =================== 顶部导航栏 =================== -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <!-- 网站 Logo 文字（点击可回到首页） -->
+            <a href="index.html" class="logo">🏡 邻里互助</a>
+
+            <!-- 导航链接列表 -->
+            <nav class="nav-links">
+                <a href="index.html">首页</a>
+                <a href="list.html">找阿姨</a>
+                <a href="detail.html">找工作</a>
+                <a id="dynamic-nav-item" href="admin-dashboard.html" class="active" aria-current="page">投诉管理后台</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+            <div class="nav-actions">
+                <!-- 长辈模式切换按钮 -->
+                <button id="elderToggle" class="elder-toggle" type="button" aria-pressed="false">👴 长辈模式</button>
+                <div class="user-info" aria-live="polite" tabindex="0" aria-haspopup="menu">
+                    <span class="user-placeholder" aria-hidden="true">👤</span>
+                    <span class="user-name">未登录</span>
+                    <div class="user-dropdown" role="menu">
+                        <button class="logout-button" type="button" role="menuitem">退出登录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =================== 管理员主内容区 =================== -->
+    <main class="admin-page">
+        <div class="container dashboard-shell">
+            <section class="hero admin-banner" aria-labelledby="dashboardTitle">
+                <div class="admin-banner-copy">
+                    <p class="eyebrow">ADMIN CONSOLE</p>
+                    <h1 id="dashboardTitle">意见反馈管理</h1>
+                    <p>集中查看全站反馈，及时回应每一位社区用户。</p>
+                </div>
+                <div class="banner-overview" aria-label="反馈回复数据概览">
+                    <div class="banner-stat pending">
+                        <span>待处理反馈</span>
+                        <strong id="bannerPendingCount">0</strong>
+                    </div>
+                    <div class="banner-stat replied">
+                        <span>已完成回复</span>
+                        <strong id="bannerRepliedCount">0</strong>
+                    </div>
+                </div>
+                <button id="refreshButton" class="secondary-button" type="button">刷新数据</button>
+            </section>
+
+            <section class="stats-grid" aria-label="反馈数据概览">
+                <article class="stat-card"><span>全部反馈</span><strong id="totalCount">0</strong></article>
+                <article class="stat-card pending-stat"><span>待处理</span><strong id="pendingCount">0</strong></article>
+                <article class="stat-card resolved-stat"><span>已处理</span><strong id="resolvedCount">0</strong></article>
+                <article class="stat-card"><span>提交用户</span><strong id="userCount">0</strong></article>
+                <article class="progress-card" aria-labelledby="progressTitle">
+                    <div class="progress-heading">
+                        <div>
+                            <span class="progress-kicker">处理效率</span>
+                            <h2 id="progressTitle">总体处理进度</h2>
+                        </div>
+                        <strong id="processingRate">0%</strong>
+                    </div>
+                    <div id="processingTrack" class="progress-track" role="progressbar" aria-label="投诉处理率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="processingBar" class="progress-bar"></div>
+                    </div>
+                    <p id="progressSummary" class="progress-summary">当前暂无反馈数据</p>
+                </article>
+                <article class="category-chart-card" aria-labelledby="categoryChartTitle">
+                    <div class="category-chart-heading">
+                        <span>反馈洞察</span>
+                        <h2 id="categoryChartTitle">反馈类型分布</h2>
+                    </div>
+                    <div class="category-chart-content">
+                        <div class="pie-chart-wrap"><canvas id="categoryPieChart" aria-label="反馈类型分布饼图" role="img"></canvas></div>
+                        <div id="categoryLegend" class="category-legend" aria-label="反馈类型图例"></div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="feedback-section" aria-labelledby="feedbackTitle">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">全站数据</p>
+                        <h2 id="feedbackTitle">反馈处理队列</h2>
+                    </div>
+                    <label class="filter-control" for="statusFilter">
+                        <span>筛选状态</span>
+                        <select id="statusFilter">
+                            <option value="all">全部</option>
+                            <option value="unresolved">待处理</option>
+                            <option value="resolved">已处理</option>
+                        </select>
+                    </label>
+                </div>
+
+                <p id="globalMessage" class="global-message" role="status" aria-live="polite"></p>
+                <div id="adminFeedbackList" class="feedback-list" aria-live="polite"></div>
+                <div id="emptyState" class="empty-state" hidden>
+                    <span aria-hidden="true">✓</span>
+                    <h3>当前没有符合条件的反馈</h3>
+                    <p>新的用户意见会自动出现在这里。</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- =================== 页脚 =================== -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 邻里互助 · 让社区更有温度</p>
+        </div>
+    </footer>
+    </div>
+
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+        <div class="login-card">
+            <div class="login-brand" aria-hidden="true">🏡</div>
+            <h2 id="authModalTitle">邻里互助</h2>
+            <p class="login-subtitle">登录或注册，开启安心社区服务</p>
+
+            <div class="auth-tabs" role="tablist" aria-label="账号操作">
+                <button id="loginTab" class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">登录</button>
+                <button id="registerTab" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel">注册</button>
+            </div>
+
+            <section id="loginPanel" class="auth-panel active" role="tabpanel" aria-labelledby="loginTab">
+                <label class="login-label" for="loginPhone">手机号</label>
+                <input id="loginPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="loginCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="loginGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <p id="loginError" class="login-error" role="alert"></p>
+                <button id="loginButton" class="login-submit" type="button">立即登录</button>
+            </section>
+
+            <section id="registerPanel" class="auth-panel" role="tabpanel" aria-labelledby="registerTab" hidden>
+                <label class="login-label" for="registerPhone">手机号</label>
+                <input id="registerPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="registerCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="registerGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <label class="login-label field-spacing" for="registerNickname">昵称</label>
+                <input id="registerNickname" class="login-input" type="text" maxlength="20" autocomplete="nickname" placeholder="请输入昵称">
+                <div class="avatar-upload-row">
+                    <div id="registerAvatarPreview" class="avatar-preview" aria-label="头像预览">👤</div>
+                    <div class="avatar-upload-control">
+                        <label class="login-label" for="registerAvatar">上传头像（选填）</label>
+                        <input id="registerAvatar" class="avatar-file-input" type="file" accept="image/*">
+                        <small>支持 JPG、PNG 等常见图片格式</small>
+                    </div>
+                </div>
+                <p id="registerError" class="login-error" role="alert"></p>
+                <button id="registerButton" class="login-submit" type="button">立即注册</button>
+            </section>
+        </div>
+    </div>
+</body>
+</html>

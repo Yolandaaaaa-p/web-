@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>找工作／阿姨入驻 — 邻里互助</title>
+    <!-- Favicon：如图标文件位置不同，请替换下方路径 -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='85' font-size='85'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="detail.css">
+    <script>
+        try {
+            if (localStorage.getItem("isElderlyMode") === "true") {
+                document.documentElement.classList.add("elder-mode");
+                new MutationObserver(function (_, observer) {
+                    if (document.body) {
+                        document.body.classList.add("elder-mode");
+                        observer.disconnect();
+                    }
+                }).observe(document.documentElement, { childList: true });
+            }
+        } catch (error) { /* localStorage 不可用时保持普通模式 */ }
+    </script>
+    <script src="avatar-utils.js"></script>
+    <script src="elder-mode.js" defer></script>
+    <script src="dataService.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="parallax.js" defer></script>
+</head>
+<body class="no-fouc">
+    <div id="global-fixed-bg" aria-hidden="true">
+        <div class="bg-overlay"></div>
+        <div id="particle-layer"></div>
+    </div>
+    <div class="main-content">
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="worker-index.html" class="logo">🏡 邻里互助</a>
+            <nav class="nav-links" aria-label="主导航">
+                <a href="worker-index.html">首页</a>
+                <a href="worker-list.html">找阿姨</a>
+                <a href="worker-apply.html" class="active" aria-current="page">找工作</a>
+                <a href="worker-feedback.html">意见反馈</a>
+                <a href="worker-about.html">关于我们</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="elderToggle" class="elder-toggle" type="button" aria-pressed="false">👴 长辈模式</button>
+                <div class="user-info" aria-live="polite" tabindex="0" aria-haspopup="menu">
+                    <span class="user-placeholder" aria-hidden="true">👤</span>
+                    <span class="user-name">未登录</span>
+                    <div class="user-dropdown" role="menu">
+                        <button class="logout-button" type="button" role="menuitem">退出登录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header hero-parallax">
+            <div class="container hero-content">
+                <h1>阿姨入驻报名</h1>
+                <p>在家门口安心接单，让经验与勤劳被更多邻居看见。</p>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="container">
+                <div class="form-card">
+                    <div class="form-header">
+                        <span class="form-icon" aria-hidden="true">📝</span>
+                        <h2>服务人员入驻申请</h2>
+                        <p>请填写真实信息，社区工作人员将在 <strong>24 小时内</strong> 联系您</p>
+                    </div>
+
+                    <div id="existingSubmissionNotice" hidden>
+                        <h3 class="submission-warning-title">不可重复上交求职信息<span class="blink-mark">！</span></h3>
+                        <div class="form-actions">
+                            <div class="guide-arrow" aria-hidden="true">&#8595;</div>
+                            <button id="btn-edit-info" class="btn-primary edit-info-button" type="button">修改信息</button>
+                        </div>
+                    </div>
+
+                    <form id="signupForm" novalidate>
+                        <fieldset class="form-fieldset">
+                            <legend>基本信息</legend>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="name">姓名 <span class="required">*</span></label>
+                                    <input type="text" id="name" name="name" placeholder="请输入真实姓名" autocomplete="name" aria-describedby="nameError" required>
+                                    <span id="nameError" class="error-tip" aria-live="polite"></span>
+                                </div>
+
+                                <div class="form-group phone-group">
+                                    <label for="phone">手机号码 <span class="required">*</span></label>
+                                    <input type="tel" id="phone" name="phone" placeholder="请输入 11 位手机号码" maxlength="11" inputmode="numeric" autocomplete="tel" aria-describedby="phoneError" required>
+                                    <span id="phoneError" class="error-tip" aria-live="polite"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="age">真实年龄 <span class="required">*</span></label>
+                                    <input type="number" id="age" name="age" placeholder="请输入年龄" min="30" max="65" step="1" aria-describedby="ageError" required>
+                                    <span id="ageError" class="error-tip" aria-live="polite"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="community">居住小区 <span class="required">*</span></label>
+                                    <input type="text" id="community" name="community" placeholder="例如：阳光花园小区" required>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="form-fieldset">
+                            <legend>接单信息</legend>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="serviceType">服务类型 <span class="required">*</span></label>
+                                    <select id="serviceType" name="serviceType" required>
+                                        <option value="">请选择服务类型</option>
+                                        <option value="保洁">保洁</option>
+                                        <option value="做饭">做饭</option>
+                                        <option value="带娃">带娃 / 育婴</option>
+                                        <option value="全能">全能</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="workTime">上班时间 <span class="required">*</span></label>
+                                    <select id="workTime" name="workTime" required>
+                                        <option value="">请选择上班时间</option>
+                                        <option value="全职">全职</option>
+                                        <option value="钟点工">钟点工</option>
+                                        <option value="周末">周末</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hourlyRate">期望时薪（元/时）<span class="required">*</span></label>
+                                <input type="number" id="hourlyRate" name="hourlyRate" placeholder="例如：40" min="15" max="300" step="1" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="yearsExp">从业年限 <span class="required">*</span></label>
+                                    <input type="number" id="yearsExp" name="yearsExp" placeholder="例如：5" min="0" max="50" step="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="strengths">个人特长 <span class="required">*</span></label>
+                                    <input type="text" id="strengths" name="strengths" maxlength="100" placeholder="例如：擅长深度保洁和收纳" required>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="form-fieldset avatar-fieldset">
+                            <legend>微信头像</legend>
+
+                            <div class="avatar-upload">
+                                <div id="avatarPreview" class="avatar-preview" aria-label="头像预览">
+                                    <span id="avatarPlaceholder" aria-hidden="true">👩</span>
+                                    <img id="avatarImage" alt="微信头像预览">
+                                </div>
+
+                                <div class="avatar-controls">
+                                    <label for="avatarFile">上传微信头像 <span class="required">*</span></label>
+                                    <input type="file" id="avatarFile" name="avatarFile" accept="image/*" required>
+                                    <p class="upload-tip">支持 JPG、PNG 等常见图片格式，文件不超过 3MB，上传后会自动压缩。</p>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary btn-submit">提交报名</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 邻里互助 · 让社区更有温度</p>
+        </div>
+    </footer>
+    </div>
+
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+        <div class="login-card">
+            <div class="login-brand" aria-hidden="true">🏡</div>
+            <h2 id="authModalTitle">邻里互助</h2>
+            <p class="login-subtitle">登录或注册，开启安心社区服务</p>
+
+            <div class="auth-tabs" role="tablist" aria-label="账号操作">
+                <button id="loginTab" class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">登录</button>
+                <button id="registerTab" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel">注册</button>
+            </div>
+
+            <section id="loginPanel" class="auth-panel active" role="tabpanel" aria-labelledby="loginTab">
+                <label class="login-label" for="loginPhone">手机号</label>
+                <input id="loginPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="loginCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="loginGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <p id="loginError" class="login-error" role="alert"></p>
+                <button id="loginButton" class="login-submit" type="button">立即登录</button>
+            </section>
+
+            <section id="registerPanel" class="auth-panel" role="tabpanel" aria-labelledby="registerTab" hidden>
+                <label class="login-label" for="registerPhone">手机号</label>
+                <input id="registerPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="registerCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="registerGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <label class="login-label field-spacing" for="registerNickname">昵称</label>
+                <input id="registerNickname" class="login-input" type="text" maxlength="20" autocomplete="nickname" placeholder="请输入昵称">
+                <div class="avatar-upload-row">
+                    <div id="registerAvatarPreview" class="avatar-preview" aria-label="头像预览">👤</div>
+                    <div class="avatar-upload-control">
+                        <label class="login-label" for="registerAvatar">上传头像（选填）</label>
+                        <input id="registerAvatar" class="avatar-file-input" type="file" accept="image/*">
+                        <small>支持 JPG、PNG 等常见图片格式</small>
+                    </div>
+                </div>
+                <p id="registerError" class="login-error" role="alert"></p>
+                <button id="registerButton" class="login-submit" type="button">立即注册</button>
+            </section>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const STORAGE_KEY = "auntiesData";
+        const MAX_FILE_SIZE = 3 * 1024 * 1024;
+        const MAX_IMAGE_SIDE = 400;
+        const form = document.getElementById("signupForm");
+        const nameInput = document.getElementById("name");
+        const nameError = document.getElementById("nameError");
+        const phoneInput = document.getElementById("phone");
+        const phoneError = document.getElementById("phoneError");
+        const ageInput = document.getElementById("age");
+        const ageError = document.getElementById("ageError");
+        const communityInput = document.getElementById("community");
+        const serviceTypeInput = document.getElementById("serviceType");
+        const workTimeInput = document.getElementById("workTime");
+        const hourlyRateInput = document.getElementById("hourlyRate");
+        const yearsExpInput = document.getElementById("yearsExp");
+        const strengthsInput = document.getElementById("strengths");
+        const avatarInput = document.getElementById("avatarFile");
+        const avatarImage = document.getElementById("avatarImage");
+        const avatarPlaceholder = document.getElementById("avatarPlaceholder");
+        const submitButton = form.querySelector(".btn-submit");
+        const existingSubmissionNotice = document.getElementById("existingSubmissionNotice");
+        const editInfoButton = document.getElementById("btn-edit-info");
+        const namePattern = /^[\u4e00-\u9fff]{2,8}$/;
+        // 测试服务者账号为 12345678909，因此与站内账号规则保持一致：1 开头的 11 位数字。
+        const phonePattern = /^1\d{10}$/;
+        const validServiceTypes = ["保洁", "做饭", "带娃", "全能"];
+        const validWorkTimes = ["全职", "钟点工", "周末"];
+        let avatarBase64 = "";
+        let avatarProcessing = false;
+        let currentUser = null;
+        let existingAuntie = null;
+        let editingIndex = -1;
+
+        function readAuntiesData() {
+            try {
+                const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                return Array.isArray(value) ? value : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function readCurrentUser() {
+            try { return JSON.parse(localStorage.getItem("currentUser") || "null"); }
+            catch (error) { return null; }
+        }
+
+        function belongsToCurrentWorker(auntie, user) {
+            if (!auntie || !user || !user.phone) return false;
+            const linkedPhone = auntie.workerPhone || auntie.providerPhone || auntie.auntPhone || auntie.accountPhone;
+            if (linkedPhone) return String(linkedPhone) === String(user.phone);
+            if (String(auntie.phone || "") === String(user.phone)) return true;
+            if (user.auntId !== undefined && String(auntie.id) === String(user.auntId)) return true;
+            return Boolean(user.nickname && auntie.publisher && String(auntie.publisher) === String(user.nickname));
+        }
+
+        function showAvatarPreview(source) {
+            avatarBase64 = String(source || "");
+            if (!avatarBase64) { resetAvatarPreview(); return; }
+            avatarImage.src = avatarBase64;
+            avatarImage.classList.add("visible");
+            avatarPlaceholder.hidden = true;
+        }
+
+        function fillForm(auntie) {
+            nameInput.value = auntie.name || "";
+            phoneInput.value = auntie.phone || auntie.workerPhone || currentUser.phone || "";
+            ageInput.value = auntie.age == null ? "" : auntie.age;
+            communityInput.value = auntie.community || "";
+            serviceTypeInput.value = auntie.serviceType || "";
+            workTimeInput.value = auntie.workTime || "";
+            hourlyRateInput.value = auntie.hourlyRate == null ? "" : auntie.hourlyRate;
+            yearsExpInput.value = auntie.yearsExp == null ? 0 : auntie.yearsExp;
+            strengthsInput.value = auntie.strengths || "";
+            showAvatarPreview(auntie.avatar);
+        }
+
+        function initializeSubmissionState() {
+            currentUser = readCurrentUser();
+            const auntiesData = readAuntiesData();
+            editingIndex = auntiesData.findIndex(function (auntie) {
+                return belongsToCurrentWorker(auntie, currentUser);
+            });
+            existingAuntie = editingIndex === -1 ? null : auntiesData[editingIndex];
+            form.hidden = Boolean(existingAuntie);
+            existingSubmissionNotice.hidden = !existingAuntie;
+            submitButton.textContent = existingAuntie ? "保存修改" : "提交报名";
+        }
+
+        editInfoButton.addEventListener("click", function () {
+            if (!existingAuntie) return;
+            fillForm(existingAuntie);
+            existingSubmissionNotice.hidden = true;
+            form.hidden = false;
+            nameInput.focus();
+        });
+
+        function setValidationState(input, errorElement, isValid, errorText, showError) {
+            input.classList.toggle("input-error", !isValid && showError);
+            input.classList.toggle("input-valid", isValid);
+            input.setAttribute("aria-invalid", String(!isValid && showError));
+            errorElement.textContent = !isValid && showError ? errorText : "";
+            errorElement.classList.toggle("show", !isValid && showError);
+            return isValid;
+        }
+
+        function validateName(showError) {
+            const value = nameInput.value.trim();
+            return setValidationState(
+                nameInput,
+                nameError,
+                namePattern.test(value),
+                "姓名须为 2-8 个纯中文字符",
+                showError !== false
+            );
+        }
+
+        function validatePhone(showError) {
+            const value = phoneInput.value.trim();
+            return setValidationState(
+                phoneInput,
+                phoneError,
+                phonePattern.test(value),
+                "请输入有效的 11 位国内手机号码",
+                showError !== false
+            );
+        }
+
+        function validateAge(showError) {
+            const value = Number(ageInput.value);
+            const isValid = ageInput.value !== "" && Number.isInteger(value) && value >= 30 && value <= 65;
+            return setValidationState(
+                ageInput,
+                ageError,
+                isValid,
+                "请输入 30-65 之间的有效年龄",
+                showError !== false
+            );
+        }
+
+        function resetAvatarPreview() {
+            avatarBase64 = "";
+            avatarImage.removeAttribute("src");
+            avatarImage.classList.remove("visible");
+            avatarPlaceholder.hidden = false;
+        }
+
+        function compressImage(file) {
+            return new Promise(function (resolve, reject) {
+                const reader = new FileReader();
+                reader.onerror = function () { reject(new Error("图片读取失败")); };
+                reader.onload = function () {
+                    const image = new Image();
+                    image.onerror = function () { reject(new Error("图片格式无法识别")); };
+                    image.onload = function () {
+                        const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(image.width, image.height));
+                        const canvas = document.createElement("canvas");
+                        canvas.width = Math.max(1, Math.round(image.width * scale));
+                        canvas.height = Math.max(1, Math.round(image.height * scale));
+                        const context = canvas.getContext("2d");
+                        context.fillStyle = "#ffffff";
+                        context.fillRect(0, 0, canvas.width, canvas.height);
+                        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL("image/jpeg", 0.8));
+                    };
+                    image.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        nameInput.addEventListener("input", function () {
+            validateName(nameInput.value.trim() !== "");
+        });
+        nameInput.addEventListener("blur", function () { validateName(true); });
+
+        phoneInput.addEventListener("input", function () {
+            phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 11);
+            validatePhone(phoneInput.value !== "");
+        });
+        phoneInput.addEventListener("blur", function () { validatePhone(true); });
+
+        ageInput.addEventListener("input", function () {
+            validateAge(ageInput.value !== "");
+        });
+        ageInput.addEventListener("blur", function () { validateAge(true); });
+
+        avatarInput.addEventListener("change", async function () {
+            const file = avatarInput.files[0];
+            resetAvatarPreview();
+            if (!file) return;
+            if (!file.type.startsWith("image/")) {
+                avatarInput.value = "";
+                alert("请选择 JPG、PNG 等有效图片文件！");
+                return;
+            }
+            if (file.size > MAX_FILE_SIZE) {
+                avatarInput.value = "";
+                alert("头像文件不能超过 3MB，请压缩后重新选择！");
+                return;
+            }
+
+            avatarProcessing = true;
+            submitButton.disabled = true;
+            try {
+                avatarBase64 = await compressImage(file);
+                avatarImage.src = avatarBase64;
+                avatarImage.classList.add("visible");
+                avatarPlaceholder.hidden = true;
+            } catch (error) {
+                avatarInput.value = "";
+                resetAvatarPreview();
+                alert(error.message || "头像处理失败，请重新选择！");
+            } finally {
+                avatarProcessing = false;
+                submitButton.disabled = false;
+            }
+        });
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim();
+            const age = Number(ageInput.value);
+            const community = communityInput.value.trim();
+            const serviceType = serviceTypeInput.value;
+            const workTime = workTimeInput.value;
+            const hourlyRate = Number(hourlyRateInput.value);
+            const yearsExp = Number(yearsExpInput.value);
+            const strengths = strengthsInput.value.trim();
+
+            const basicFieldsValid = [
+                validateName(true),
+                validatePhone(true),
+                validateAge(true)
+            ].every(Boolean);
+            if (!basicFieldsValid) {
+                alert("请先修正姓名、手机号或年龄的填写错误！");
+                form.querySelector(".input-error").focus();
+                return;
+            }
+            if (Array.from(community).length < 2 || Array.from(community).length > 30) {
+                alert("小区名称必须为 2 至 30 个字符！");
+                communityInput.focus();
+                return;
+            }
+            if (!validServiceTypes.includes(serviceType)) {
+                alert("请选择有效的服务类型！");
+                serviceTypeInput.focus();
+                return;
+            }
+            if (!validWorkTimes.includes(workTime)) {
+                alert("请选择有效的上班时间！");
+                workTimeInput.focus();
+                return;
+            }
+            if (!Number.isFinite(hourlyRate) || hourlyRate < 15 || hourlyRate > 300) {
+                alert("时薪必须为 15 至 300 元之间的数值！");
+                hourlyRateInput.focus();
+                return;
+            }
+            if (!Number.isInteger(yearsExp) || yearsExp < 0 || yearsExp > 50) {
+                alert("从业年限必须为 0 至 50 年之间的整数！");
+                yearsExpInput.focus();
+                return;
+            }
+            if (strengths.length < 2 || strengths.length > 100) {
+                alert("个人特长必须为 2 至 100 个字符！");
+                strengthsInput.focus();
+                return;
+            }
+            if (avatarProcessing) {
+                alert("头像正在处理中，请稍候再提交！");
+                return;
+            }
+            if (!avatarBase64) {
+                alert("请上传一张头像图片！");
+                avatarInput.focus();
+                return;
+            }
+
+            currentUser = readCurrentUser();
+            if (!currentUser || !currentUser.phone || !currentUser.nickname) {
+                alert("登录状态已失效，请重新登录后再发布！");
+                return;
+            }
+
+            const savedAuntie = Object.assign({}, existingAuntie || {}, {
+                id: existingAuntie && existingAuntie.id !== undefined ? existingAuntie.id : Date.now(),
+                publisher: currentUser.nickname,
+                workerPhone: currentUser.phone,
+                phone: phone,
+                name: name,
+                age: age,
+                gender: "female",
+                serviceType: serviceType,
+                hourlyRate: hourlyRate,
+                community: community,
+                workTime: workTime,
+                yearsExp: yearsExp,
+                strengths: strengths,
+                avatar: avatarBase64
+            });
+
+            const auntiesData = readAuntiesData();
+            const latestIndex = auntiesData.findIndex(function (auntie) {
+                if (existingAuntie && String(auntie.id) === String(existingAuntie.id)) return true;
+                return belongsToCurrentWorker(auntie, currentUser);
+            });
+            const isUpdating = latestIndex !== -1;
+            if (isUpdating) auntiesData[latestIndex] = savedAuntie;
+            else auntiesData.unshift(savedAuntie);
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(auntiesData));
+            } catch (error) {
+                alert("保存失败，本地存储空间不足，请尝试使用更小的头像图片！");
+                return;
+            }
+
+            alert(isUpdating ? "信息修改成功！" : "报名成功！您的信息已发布至找阿姨大厅。");
+            form.reset();
+            resetAvatarPreview();
+            [nameInput, phoneInput, ageInput].forEach(function (input) {
+                input.classList.remove("input-valid", "input-error");
+                input.setAttribute("aria-invalid", "false");
+            });
+            window.location.href = "worker-list.html";
+        });
+
+        initializeSubmissionState();
+    });
+    </script>
+    <div id="mascot-widget" aria-label="邻里互助小助手">
+        <div class="speech-bubble" id="mascot-bubble" role="status" aria-live="polite"></div>
+        <div id="lottie-icon" role="button" tabindex="0" aria-label="拖动或点击小助手"></div>
+        <button class="close-btn" id="mascot-close" type="button" aria-label="关闭小助手">×</button>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+    <script src="cleanerData.js"></script>
+    <script src="mascot.js"></script>
+</body>
+</html>

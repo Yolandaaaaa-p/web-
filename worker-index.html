@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邻里互助 — 社区家政对接平台</title>
+
+    <!-- Favicon：如图标文件位置不同，请替换下方路径 -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='85' font-size='85'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E">
+
+    <!-- 连接外部样式表 style.css（同一个文件夹下） -->
+    <link rel="stylesheet" href="style.css">
+    <script>
+        try {
+            if (localStorage.getItem("isElderlyMode") === "true") {
+                document.documentElement.classList.add("elder-mode");
+                new MutationObserver(function (_, observer) {
+                    if (document.body) {
+                        document.body.classList.add("elder-mode");
+                        observer.disconnect();
+                    }
+                }).observe(document.documentElement, { childList: true });
+            }
+        } catch (error) { /* localStorage 不可用时保持普通模式 */ }
+    </script>
+    <script src="avatar-utils.js"></script>
+    <script src="elder-mode.js" defer></script>
+    <script src="dataService.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="parallax.js" defer></script>
+</head>
+<body class="no-fouc">
+    <div id="global-fixed-bg" aria-hidden="true">
+        <div class="bg-overlay"></div>
+        <div id="particle-layer"></div>
+    </div>
+    <div class="main-content">
+
+    <!-- =================== 顶部导航栏 =================== -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <!-- 网站 Logo 文字（点击可回到首页） -->
+            <a href="worker-index.html" class="logo">🏡 邻里互助</a>
+
+            <!-- 导航链接列表 -->
+            <nav class="nav-links" aria-label="主导航">
+                <a href="worker-index.html" class="active" aria-current="page">首页</a>
+                <a href="worker-list.html">找阿姨</a>
+                <a href="worker-apply.html">找工作</a>
+                <a href="worker-feedback.html">意见反馈</a>
+                <a href="worker-about.html">关于我们</a>
+            </nav>
+            <div class="nav-actions">
+                <!-- 长辈模式切换按钮 -->
+                <button id="elderToggle" class="elder-toggle" type="button" aria-pressed="false">👴 长辈模式</button>
+                <div class="user-info" aria-live="polite" tabindex="0" aria-haspopup="menu">
+                    <span class="user-placeholder" aria-hidden="true">👤</span>
+                    <span class="user-name">未登录</span>
+                    <div class="user-dropdown" role="menu">
+                        <button class="logout-button" type="button" role="menuitem">退出登录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =================== 主内容区 =================== -->
+    <main>
+
+        <!-- ===== 欢迎横幅区（Hero 区） ===== -->
+        <section class="hero hero-parallax">
+            <div class="container hero-content">
+                <!-- 醒目的宣传标语 -->
+                <h1>邻居比中介靠谱，<br>互助让社区更暖。</h1>
+                <!-- typewriter-text 容器：JS 打字机效果在此处逐字写入 -->
+                <p id="typewriterText" class="typewriter"></p>
+                <!-- 简短的行动按钮，引导用户开始使用 -->
+                <a href="worker-list.html" class="btn-primary">开始找阿姨</a>
+                <a href="worker-apply.html" class="btn-secondary">我要接单</a>
+            </div>
+        </section>
+
+        <!-- ===== 服务特色区块（四个卡片并排） ===== -->
+        <section class="features">
+            <div class="container">
+                <h2 class="section-title">为什么选择邻里互助？</h2>
+                <div class="features-grid">
+
+                    <!-- 特色卡片 1 -->
+                    <div class="feature-card">
+                        <div class="feature-icon">🔍</div>
+                        <h3>知根知底</h3>
+                        <p>每位阿姨都经过社区实名认证与邻居评价审核，告别"盲选"。</p>
+                    </div>
+
+                    <!-- 特色卡片 2 -->
+                    <div class="feature-card">
+                        <div class="feature-icon">💼</div>
+                        <h3>灵活就业</h3>
+                        <p>按小时、按天、包月随你选，时间自由，收入透明。</p>
+                    </div>
+
+                    <!-- 特色卡片 3 -->
+                    <div class="feature-card">
+                        <div class="feature-icon">🛡️</div>
+                        <h3>平台担保</h3>
+                        <p>平台全程担保交易，服务不满意先行赔付，放心下单。</p>
+                    </div>
+
+                    <!-- 特色卡片 4 -->
+                    <div class="feature-card">
+                        <div class="feature-icon">🤝</div>
+                        <h3>邻里互助</h3>
+                        <p>不只是找服务，更是连接社区，让互助成为日常。</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================== 页脚 =================== -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 邻里互助 · 让社区更有温度</p>
+        </div>
+    </footer>
+    </div>
+
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+        <div class="login-card">
+            <div class="login-brand" aria-hidden="true">🏡</div>
+            <h2 id="authModalTitle">邻里互助</h2>
+            <p class="login-subtitle">登录或注册，开启安心社区服务</p>
+
+            <div class="auth-tabs" role="tablist" aria-label="账号操作">
+                <button id="loginTab" class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">登录</button>
+                <button id="registerTab" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel">注册</button>
+            </div>
+
+            <section id="loginPanel" class="auth-panel active" role="tabpanel" aria-labelledby="loginTab">
+                <label class="login-label" for="loginPhone">手机号</label>
+                <input id="loginPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="loginCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="loginGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <p id="loginError" class="login-error" role="alert"></p>
+                <button id="loginButton" class="login-submit" type="button">立即登录</button>
+            </section>
+
+            <section id="registerPanel" class="auth-panel" role="tabpanel" aria-labelledby="registerTab" hidden>
+                <label class="login-label" for="registerPhone">手机号</label>
+                <input id="registerPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="registerCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="registerGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <label class="login-label field-spacing" for="registerNickname">昵称</label>
+                <input id="registerNickname" class="login-input" type="text" maxlength="20" autocomplete="nickname" placeholder="请输入昵称">
+                <div class="avatar-upload-row">
+                    <div id="registerAvatarPreview" class="avatar-preview" aria-label="头像预览">👤</div>
+                    <div class="avatar-upload-control">
+                        <label class="login-label" for="registerAvatar">上传头像（选填）</label>
+                        <input id="registerAvatar" class="avatar-file-input" type="file" accept="image/*">
+                        <small>支持 JPG、PNG 等常见图片格式</small>
+                    </div>
+                </div>
+                <p id="registerError" class="login-error" role="alert"></p>
+                <button id="registerButton" class="login-submit" type="button">立即注册</button>
+            </section>
+        </div>
+    </div>
+
+<!-- =================== JavaScript（放在 </body> 前，确保 DOM 加载完毕） =================== -->
+<script>
+
+// ==========================================
+// 1️⃣ 打字机效果 —— p 标签文字逐个显现
+// ==========================================
+
+// 要打出的完整句子
+const TYPEWRITER_SENTENCE = "让每一位邻居的双手都找到价值，让每一个家庭都遇见靠谱的帮手。";
+// 打字速度：每个字间隔多少毫秒
+const TYPE_SPEED_MS = 100;
+// 光标闪烁间隔
+const CURSOR_BLINK_MS = 500;
+
+// 获取打字机容器元素
+const typeEl = document.getElementById("typewriterText");
+
+let charIndex = 0;          // 当前已输出的字符数
+let timer = null;           // 定时器引用
+
+/**
+ * 打字机核心函数：每次调用输出下一个字
+ */
+function typeNextChar() {
+    if (charIndex < TYPEWRITER_SENTENCE.length) {
+        // slice(0, charIndex + 1) 取前 charIndex+1 个字符，追加到容器
+        typeEl.textContent = TYPEWRITER_SENTENCE.slice(0, charIndex + 1);
+        charIndex++;
+    } else {
+        // 全部打完了，停止定时器
+        clearInterval(timer);
+        timer = null;
+        // 加上一个 css 动画光标持续闪烁（已在 style.css 里配置）
+        typeEl.classList.add("done");
+    }
+}
+
+// 页面加载完毕后启动打字机
+window.addEventListener("load", function () {
+    // 初始为空（先清空）
+    typeEl.textContent = "";
+    // 启动定时器，每 TYPE_SPEED_MS 毫秒打一个字
+    timer = setInterval(typeNextChar, TYPE_SPEED_MS);
+});
+
+
+</script>
+
+    <div id="mascot-widget" aria-label="邻里互助小助手">
+        <div class="speech-bubble" id="mascot-bubble" role="status" aria-live="polite"></div>
+        <div id="lottie-icon" role="button" tabindex="0" aria-label="拖动或点击小助手"></div>
+        <button class="close-btn" id="mascot-close" type="button" aria-label="关闭小助手">×</button>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+    <script src="cleanerData.js"></script>
+    <script src="mascot.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+body.modal-open { overflow:hidden; }
+.booking-modal { position:fixed; inset:0; z-index:10020; display:none; align-items:center; justify-content:center; padding:20px; }
+.booking-modal.visible { display:flex; }
+.booking-backdrop { position:absolute; inset:0; background:rgba(20,14,10,.58); backdrop-filter:blur(3px); }
+.booking-dialog { position:relative; z-index:1; width:min(100%,500px); padding:34px; border:1px solid rgba(255,255,255,.9); border-radius:22px; background:rgba(255,252,249,.96); box-shadow:0 22px 60px rgba(44,25,10,.28); backdrop-filter:blur(14px); animation:bookingModalIn .22s ease-out; }
+@keyframes bookingModalIn { from{opacity:0;transform:translateY(18px) scale(.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+.booking-close { position:absolute; top:12px; right:16px; display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:50%; color:#8d7c70; background:transparent; cursor:pointer; font-size:28px; line-height:1; }
+.booking-close:hover { color:#d56618; background:#fff1e6; }
+.booking-header { margin-bottom:26px; text-align:center; }.booking-icon{display:block;margin-bottom:8px;font-size:42px}.booking-header h2{margin:0 0 6px;color:#3d332c;font-size:25px}.booking-header p{margin:0;color:#7c7067;font-size:14px}.booking-worker-info{margin-top:7px!important;color:#d56618!important;font-weight:750}
+.booking-field{margin-bottom:18px}.booking-field label{display:block;margin-bottom:7px;color:#4c4038;font-size:15px;font-weight:700}.booking-field input{box-sizing:border-box;width:100%;padding:12px 14px;border:1.5px solid #dfd0c4;border-radius:10px;outline:none;color:#333;background:#fffaf6;font:inherit}.booking-field input:focus{border-color:#e67e22;box-shadow:0 0 0 4px rgba(230,126,34,.13)}
+.booking-error{min-height:20px;color:#d93025;font-size:14px;font-weight:600}.booking-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:12px}.booking-cancel,.booking-confirm{padding:10px 24px;border-radius:24px;cursor:pointer;font-size:15px;font-weight:700}.booking-cancel{border:1.5px solid #d8cdc5;color:#74675f;background:#fff}.booking-confirm{border:1.5px solid #e67e22;color:#fff;background:#e67e22}.booking-confirm:hover{border-color:#cf6d17;background:#cf6d17}
+@media(max-width:480px){.booking-dialog{padding:30px 20px 24px}.booking-actions{flex-direction:column-reverse}.booking-cancel,.booking-confirm{width:100%}}

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务评价 — 邻里互助</title>
+    <!-- Favicon：如图标文件位置不同，请替换下方路径 -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='85' font-size='85'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .review-hero {
+            padding: 54px 20px;
+            background: linear-gradient(135deg, #fff6eb, #fce2ce);
+            text-align: center;
+        }
+
+        .review-hero h1 {
+            margin-bottom: 8px;
+            color: #333;
+            font-size: clamp(30px, 5vw, 42px);
+        }
+
+        .review-hero p {
+            color: #777;
+            font-size: 16px;
+        }
+
+        main { position: relative; }
+
+        .back-btn-wrapper {
+            position: absolute !important;
+            display: inline-block !important;
+            top: 20px !important;
+            right: auto !important;
+            bottom: auto !important;
+            left: 20px !important;
+            width: auto !important;
+            max-width: max-content !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            z-index: 10;
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+        }
+
+        .back-btn {
+            display: inline-flex !important;
+            width: auto !important;
+            max-width: max-content !important;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 24px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #8B5A2B;
+            border: none;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .back-btn:focus-visible {
+            outline: 3px solid rgba(139, 90, 43, 0.24);
+            outline-offset: 3px;
+        }
+
+        .review-layout {
+            display: block;
+            max-width: 980px;
+            padding-top: 48px;
+            padding-bottom: 68px;
+        }
+
+        .review-panel {
+            padding: 28px;
+            border: 1px solid #f2dfcb;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 8px 26px rgba(103, 64, 28, 0.07);
+        }
+
+        .review-panel h2 {
+            margin-bottom: 20px;
+            color: #3f3f3f;
+            font-size: 23px;
+        }
+
+        .review-list-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .review-list-header h2 {
+            margin-bottom: 0;
+        }
+
+        .review-count {
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #fff1e3;
+            color: #d86f15;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .review-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .review-card {
+            padding: 20px;
+            border: 1px solid #f0e4d8;
+            border-radius: 14px;
+            background: #fffaf5;
+        }
+
+        .review-card-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 14px;
+        }
+
+        .withdraw-review-button {
+            padding: 5px 11px;
+            border: 1px solid #d5d5d5;
+            border-radius: 7px;
+            background: #f5f5f5;
+            color: #777;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .withdraw-review-button:hover {
+            background: #ececec;
+            color: #444;
+        }
+
+        .review-author-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .review-author-avatar {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #f2b477;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #fdf0e0;
+        }
+
+        .review-author-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .review-author-name {
+            color: #444;
+            font-weight: 700;
+        }
+
+        .review-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .review-stars {
+            color: #f5a623;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .review-target {
+            margin: 13px 0 7px;
+            color: #d86f15;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .review-content {
+            color: #666;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .review-empty {
+            padding: 55px 20px;
+            border: 1px dashed #e5c9ad;
+            border-radius: 14px;
+            color: #999;
+            text-align: center;
+        }
+
+        body.elder-mode .review-content {
+            font-size: 20px !important;
+        }
+
+        @media (max-width: 520px) {
+            .review-panel {
+                padding: 20px;
+            }
+
+            .review-author-row {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+    <script>
+        try {
+            if (localStorage.getItem("isElderlyMode") === "true") {
+                document.documentElement.classList.add("elder-mode");
+                new MutationObserver(function (_, observer) {
+                    if (document.body) {
+                        document.body.classList.add("elder-mode");
+                        observer.disconnect();
+                    }
+                }).observe(document.documentElement, { childList: true });
+            }
+        } catch (error) { /* localStorage 不可用时保持普通模式 */ }
+    </script>
+    <script src="avatar-utils.js"></script>
+    <script src="elder-mode.js" defer></script>
+    <script src="dataService.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="parallax.js" defer></script>
+</head>
+<body class="no-fouc">
+    <div id="global-fixed-bg" aria-hidden="true">
+        <div class="bg-overlay"></div>
+        <div id="particle-layer"></div>
+    </div>
+    <div class="main-content">
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="worker-index.html" class="logo">🏡 邻里互助</a>
+            <nav class="nav-links" aria-label="主导航">
+                <a href="worker-index.html">首页</a>
+                <a href="worker-list.html" class="active" aria-current="page">找阿姨</a>
+                <a href="worker-apply.html">找工作</a>
+                <a href="worker-feedback.html">意见反馈</a>
+                <a href="worker-about.html">关于我们</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="elderToggle" class="elder-toggle" type="button" aria-pressed="false">👴 长辈模式</button>
+                <div class="user-info" aria-live="polite" tabindex="0" aria-haspopup="menu">
+                    <span class="user-placeholder" aria-hidden="true">👤</span>
+                    <span class="user-name">未登录</span>
+                    <div class="user-dropdown" role="menu">
+                        <button class="logout-button" type="button" role="menuitem">退出登录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="back-btn-wrapper">
+            <button id="backToListButton" class="back-btn" type="button">← 返回找阿姨</button>
+        </div>
+        <section class="review-hero hero-parallax">
+            <div class="hero-content">
+                <h1 id="reviewPageTitle">服务评价</h1>
+                <p>查看邻里的真实服务体验，做出更安心的选择</p>
+            </div>
+        </section>
+
+        <div class="container review-layout">
+            <section class="review-panel" aria-labelledby="historyTitle">
+                <div class="review-list-header">
+                    <h2 id="historyTitle">历史评价</h2>
+                    <span id="reviewCount" class="review-count">0 条评价</span>
+                </div>
+                <div id="reviewList" class="review-list"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container"><p>&copy; 2026 邻里互助 · 让社区更有温度</p></div>
+    </footer>
+    </div>
+
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+        <div class="login-card">
+            <div class="login-brand" aria-hidden="true">🏡</div>
+            <h2 id="authModalTitle">邻里互助</h2>
+            <p class="login-subtitle">登录或注册，开启安心社区服务</p>
+            <div class="auth-tabs" role="tablist" aria-label="账号操作">
+                <button id="loginTab" class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">登录</button>
+                <button id="registerTab" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel">注册</button>
+            </div>
+            <section id="loginPanel" class="auth-panel active" role="tabpanel" aria-labelledby="loginTab">
+                <label class="login-label" for="loginPhone">手机号</label>
+                <input id="loginPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="loginCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="loginGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <p id="loginError" class="login-error" role="alert"></p>
+                <button id="loginButton" class="login-submit" type="button">立即登录</button>
+            </section>
+            <section id="registerPanel" class="auth-panel" role="tabpanel" aria-labelledby="registerTab" hidden>
+                <label class="login-label" for="registerPhone">手机号</label>
+                <input id="registerPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="registerCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="registerGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <label class="login-label field-spacing" for="registerNickname">昵称</label>
+                <input id="registerNickname" class="login-input" type="text" maxlength="20" autocomplete="nickname" placeholder="请输入昵称">
+                <div class="avatar-upload-row">
+                    <div id="registerAvatarPreview" class="avatar-preview" aria-label="头像预览">👤</div>
+                    <div class="avatar-upload-control">
+                        <label class="login-label" for="registerAvatar">上传头像（选填）</label>
+                        <input id="registerAvatar" class="avatar-file-input" type="file" accept="image/*">
+                        <small>支持 JPG、PNG 等常见图片格式</small>
+                    </div>
+                </div>
+                <p id="registerError" class="login-error" role="alert"></p>
+                <button id="registerButton" class="login-submit" type="button">立即注册</button>
+            </section>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="mock-reviews.js"></script>
+    <script>
+    (function () {
+        "use strict";
+
+        const REVIEWS_KEY = "reviews";
+        const CURRENT_USER_KEY = "currentUser";
+        const params = new URLSearchParams(window.location.search);
+        const selectedAuntName = (params.get("name") || "").trim();
+        const selectedAuntId = (params.get("id") || "").trim();
+        const reviewList = document.getElementById("reviewList");
+        const reviewCount = document.getElementById("reviewCount");
+        const backToListButton = document.getElementById("backToListButton");
+
+        backToListButton.addEventListener("click", function () {
+            // 从找阿姨列表进入时使用浏览器返回，以尽量保留筛选和滚动位置。
+            try {
+                const previousPage = new URL(document.referrer);
+                if (previousPage.origin === window.location.origin && previousPage.pathname.endsWith("/worker-list.html")) {
+                    window.history.back();
+                    return;
+                }
+            } catch (error) { /* 无来源页时直接返回列表 */ }
+            window.location.href = "worker-list.html";
+        });
+
+        if (selectedAuntName) {
+            document.getElementById("reviewPageTitle").textContent = selectedAuntName + "的服务评价";
+            document.title = selectedAuntName + "的评价 — 邻里互助";
+        }
+
+        function readJson(key, fallback) {
+            try {
+                const value = JSON.parse(localStorage.getItem(key));
+                return value === null ? fallback : value;
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function getReviews() {
+            const reviews = readJson(REVIEWS_KEY, []);
+            if (!Array.isArray(reviews)) return [];
+
+            let reviewsChanged = false;
+            const idBase = Date.now();
+            const normalizedReviews = reviews.map(function (review, index) {
+                const normalized = Object.assign({}, review);
+                if (normalized.id === undefined || normalized.id === null) {
+                    normalized.id = idBase + index;
+                    reviewsChanged = true;
+                }
+                const isTestWorkerReview = String(normalized.auntId || "") === "16" || normalized.auntName === "测试用户" || normalized.auntName === "张秀芳";
+                if (isTestWorkerReview) {
+                    const names = { "李先生": "李浩宇", "李女士": "李欣怡", "王女士": "王雅琪", "王先生": "王志远", "赵先生": "赵建国", "赵女士": "赵雨桐", "陈女士": "陈静", "陈先生": "陈昊然", "张先生": "张伟", "张女士": "张婉清", "刘女士": "刘雅婷", "刘先生": "刘嘉诚", "周先生": "周明远", "周女士": "周雨欣", "孙女士": "孙晓雨", "孙先生": "孙志强", "吴女士": "吴佳宁", "吴先生": "吴承泽", "林先生": "林俊杰", "林女士": "林舒雅", "徐女士": "徐梦瑶", "徐先生": "徐浩然", "郭女士": "郭晓彤", "郭先生": "郭文博" };
+                    const realName = names[normalized.authorName] || normalized.authorName || "雇主用户";
+                    if (normalized.authorName !== realName) { normalized.authorName = realName; reviewsChanged = true; }
+                    if (!normalized.authorAvatar) { normalized.authorAvatar = window.generateAvatar(realName); reviewsChanged = true; }
+                }
+                return normalized;
+            });
+
+            if (reviewsChanged) {
+                localStorage.setItem(REVIEWS_KEY, JSON.stringify(normalizedReviews));
+            }
+            return normalizedReviews;
+        }
+
+        function createTextElement(tag, className, text) {
+            const element = document.createElement(tag);
+            element.className = className;
+            element.textContent = text;
+            return element;
+        }
+
+        function withdrawReview(reviewId) {
+            if (!window.confirm("确定要撤回并删除这条评价吗？")) return;
+
+            const reviews = getReviews();
+            const deletedReview = reviews.find(function (review) {
+                return String(review.id) === String(reviewId);
+            });
+            const remainingReviews = reviews.filter(function (review) {
+                return String(review.id) !== String(reviewId);
+            });
+            localStorage.setItem(REVIEWS_KEY, JSON.stringify(remainingReviews));
+
+            // 同步恢复“我的服务与反馈”中的订单状态。
+            const currentUser = readJson(CURRENT_USER_KEY, null);
+            const ownerPhone = deletedReview && deletedReview.authorPhone
+                ? String(deletedReview.authorPhone)
+                : String(currentUser && currentUser.phone || "");
+            if (ownerPhone) {
+                const transactionKey = "feedbackSystem.transactions." + ownerPhone;
+                const transactions = readJson(transactionKey, []);
+                if (Array.isArray(transactions)) {
+                    let changed = false;
+                    transactions.forEach(function (transaction) {
+                        if (String(transaction.reviewId) === String(reviewId)) {
+                            transaction.reviewId = null;
+                            transaction.status = "pending_review";
+                            changed = true;
+                        }
+                    });
+                    if (changed) localStorage.setItem(transactionKey, JSON.stringify(transactions));
+                }
+            }
+            window.alert("已撤回");
+            renderReviews();
+        }
+
+        function renderReviews() {
+            const allReviews = getReviews();
+            const currentUser = readJson(CURRENT_USER_KEY, null);
+            const visibleReviews = selectedAuntName
+                ? allReviews.filter(function (review) {
+                    return selectedAuntId && review.auntId !== undefined
+                        ? String(review.auntId) === selectedAuntId
+                        : review.auntName === selectedAuntName;
+                })
+                : allReviews;
+            const sortedReviews = visibleReviews.slice().sort(function (a, b) {
+                return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
+            });
+
+            reviewList.innerHTML = "";
+            reviewCount.textContent = sortedReviews.length + " 条评价";
+
+            if (sortedReviews.length === 0) {
+                const empty = createTextElement("div", "review-empty", "这位阿姨暂时还没有历史评价。");
+                reviewList.appendChild(empty);
+                return;
+            }
+
+            sortedReviews.forEach(function (review) {
+                const card = document.createElement("article");
+                card.className = "review-card";
+                const authorRow = document.createElement("div");
+                authorRow.className = "review-author-row";
+                const avatar = document.createElement("img");
+                avatar.className = "review-author-avatar";
+                avatar.src = review.authorAvatar || window.generateAvatar(review.authorName || "雇主用户");
+                avatar.onerror = function () {
+                    this.onerror = null;
+                    this.src = window.generateAvatar(review.authorName || "雇主用户");
+                };
+                avatar.alt = review.authorName + "的头像";
+                const meta = document.createElement("div");
+                meta.className = "review-author-meta";
+                meta.append(
+                    createTextElement("div", "review-author-name", review.authorName),
+                    createTextElement("div", "review-date", review.date)
+                );
+                const stars = createTextElement("div", "review-stars", "★".repeat(review.stars) + "☆".repeat(5 - review.stars));
+                authorRow.append(avatar, meta, stars);
+                card.append(
+                    authorRow,
+                    createTextElement("div", "review-target", "评价对象：" + review.auntName),
+                    createTextElement("p", "review-content", review.content)
+                );
+
+                const isOwnReview = Boolean(currentUser && (
+                    (review.authorPhone && String(review.authorPhone) === String(currentUser.phone)) ||
+                    (!review.authorPhone && review.authorName === currentUser.nickname)
+                ));
+                if (isOwnReview) {
+                    const actions = document.createElement("div");
+                    actions.className = "review-card-actions";
+                    const withdrawButton = document.createElement("button");
+                    withdrawButton.className = "withdraw-review-button";
+                    withdrawButton.type = "button";
+                    withdrawButton.textContent = "删除评价";
+                    withdrawButton.addEventListener("click", function () {
+                        withdrawReview(review.id);
+                    });
+                    actions.appendChild(withdrawButton);
+                    card.appendChild(actions);
+                }
+                reviewList.appendChild(card);
+            });
+        }
+
+        renderReviews();
+    })();
+    </script>
+    <div id="mascot-widget" aria-label="邻里互助小助手">
+        <div class="speech-bubble" id="mascot-bubble" role="status" aria-live="polite"></div>
+        <div id="lottie-icon" role="button" tabindex="0" aria-label="拖动或点击小助手"></div>
+        <button class="close-btn" id="mascot-close" type="button" aria-label="关闭小助手">×</button>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+    <script src="cleanerData.js"></script>
+    <script src="mascot.js"></script>
+</body>
+</html>

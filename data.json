@@ -1,0 +1,56 @@
+[
+    {
+        "id": 1,
+        "name": "张秀芳",
+        "age": 52,
+        "serviceType": "保洁 / 收纳",
+        "hourlyRate": 35,
+        "strengths": "做事利索、经验丰富、阿姨圈小有名气",
+        "avatar": "👩‍🦱"
+    },
+    {
+        "id": 2,
+        "name": "李爱梅",
+        "age": 48,
+        "serviceType": "做饭 / 家常菜",
+        "hourlyRate": 40,
+        "strengths": "20 年家庭厨艺、会煲汤、懂营养搭配",
+        "avatar": "👩‍🍳"
+    },
+    {
+        "id": 3,
+        "name": "王素珍",
+        "age": 55,
+        "serviceType": "老人陪护 / 聊天",
+        "hourlyRate": 30,
+        "strengths": "耐心体贴、做过 3 年养老院义工",
+        "avatar": "👵"
+    },
+    {
+        "id": 4,
+        "name": "赵玉兰",
+        "age": 50,
+        "serviceType": "保洁 / 擦窗",
+        "hourlyRate": 38,
+        "strengths": "高空擦窗持证、自带专业工具",
+        "avatar": "🧹"
+    },
+    {
+        "id": 5,
+        "name": "刘桂英",
+        "age": 53,
+        "serviceType": "育儿 / 月嫂（白班）",
+        "hourlyRate": 45,
+        "strengths": "带过 100+ 新生儿、持高级育婴师证",
+        "avatar": "🤱"
+    },
+    {
+        "id": 6,
+        "name": "陈大婶",
+        "age": 60,
+        "serviceType": "家常饭 / 做面食",
+        "hourlyRate": 32,
+        "strengths": "北方面食一绝、包子饺子手擀面样样行",
+        "avatar": "🥟"
+    }
+]

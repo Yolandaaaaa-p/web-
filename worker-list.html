@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>找阿姨 — 邻里互助</title>
+
+    <!-- Favicon：如图标文件位置不同，请替换下方路径 -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='85' font-size='85'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E">
+
+    <!-- 连接首页同款 style.css，继承导航栏、按钮、长辈模式等全部样式 -->
+    <link rel="stylesheet" href="style.css">
+    <!-- 当前页专属样式 -->
+    <link rel="stylesheet" href="list.css">
+    <script>
+        try {
+            if (localStorage.getItem("isElderlyMode") === "true") {
+                document.documentElement.classList.add("elder-mode");
+                new MutationObserver(function (_, observer) {
+                    if (document.body) {
+                        document.body.classList.add("elder-mode");
+                        observer.disconnect();
+                    }
+                }).observe(document.documentElement, { childList: true });
+            }
+        } catch (error) { /* localStorage 不可用时保持普通模式 */ }
+    </script>
+    <script src="avatar-utils.js"></script>
+    <script src="elder-mode.js" defer></script>
+    <script src="dataService.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="parallax.js" defer></script>
+</head>
+<body class="no-fouc worker-page">
+    <div id="global-fixed-bg" aria-hidden="true">
+        <div class="bg-overlay"></div>
+        <div id="particle-layer"></div>
+    </div>
+    <div class="main-content">
+
+    <!-- =================== 顶部导航栏 =================== -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="worker-index.html" class="logo">🏡 邻里互助</a>
+            <nav class="nav-links" aria-label="主导航">
+                <a href="worker-index.html">首页</a>
+                <a href="worker-list.html" class="active" aria-current="page">找阿姨</a>
+                <a href="worker-apply.html">找工作</a>
+                <a href="worker-feedback.html">意见反馈</a>
+                <a href="worker-about.html">关于我们</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="elderToggle" class="elder-toggle" type="button" aria-pressed="false">👴 长辈模式</button>
+                <div class="user-info" aria-live="polite" tabindex="0" aria-haspopup="menu">
+                    <span class="user-placeholder" aria-hidden="true">👤</span>
+                    <span class="user-name">未登录</span>
+                    <div class="user-dropdown" role="menu">
+                        <button class="logout-button" type="button" role="menuitem">退出登录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =================== 主体区域 =================== -->
+    <main>
+
+        <!-- ===== 页面标题区 ===== -->
+        <section class="page-header hero-parallax">
+            <div class="container hero-content">
+                <h1>找阿姨</h1>
+                <p>以下都是经过社区实名认证的靠谱邻居，放心选、直接约。</p>
+            </div>
+        </section>
+
+        <!-- ===== 筛选控制台 ===== -->
+        <!-- 放在卡片列表上方，浅色背景，多条件下拉 + 输入框 + 确认按钮 -->
+        <section class="filter-section">
+            <div class="container">
+                <div class="filter-bar">
+
+                    <!-- 服务类型下拉 -->
+                    <div class="filter-item">
+                        <label for="filterService">服务类型</label>
+                        <select id="filterService">
+                            <option value="">全部</option>
+                            <option value="保洁">保洁</option>
+                            <option value="做饭">做饭</option>
+                            <option value="带娃">带娃</option>
+                            <option value="全能">全能</option>
+                        </select>
+                    </div>
+
+                    <!-- 居住小区下拉 -->
+                    <div class="filter-item">
+                        <label for="filterCommunity">居住小区</label>
+                        <select id="filterCommunity">
+                            <option value="">全部</option>
+                            <option value="阳光花园小区">阳光花园小区</option>
+                            <option value="翠湖雅苑">翠湖雅苑</option>
+                            <option value="碧水湾小区">碧水湾小区</option>
+                            <option value="幸福家园小区">幸福家园小区</option>
+                        </select>
+                    </div>
+
+                    <!-- 上班时间下拉 -->
+                    <div class="filter-item">
+                        <label for="filterWorkTime">上班时间</label>
+                        <select id="filterWorkTime">
+                            <option value="">全部</option>
+                            <option value="全职">全职</option>
+                            <option value="钟点工">钟点工</option>
+                            <option value="周末">周末</option>
+                        </select>
+                    </div>
+
+                    <!-- 最高时薪输入框 -->
+                    <div class="filter-item">
+                        <label for="filterRate">最高时薪（元/时）</label>
+                        <input type="number" id="filterRate" min="0" placeholder="不限">
+                    </div>
+
+                    <!-- 最高年龄输入框 -->
+                    <div class="filter-item">
+                        <label for="filterAge">最高要求年龄</label>
+                        <input type="number" id="filterAge" min="0" placeholder="不限">
+                    </div>
+
+                    <!-- 确认筛选按钮 -->
+                    <div class="filter-item filter-actions">
+                        <button id="filterBtn" class="btn-primary btn-filter">确认筛选</button>
+                        <button id="resetBtn" class="btn-reset">重置</button>
+                        <div class="sort-btn-wrapper">
+                            <button id="sortByRatingBtn" class="filter-btn" type="button" aria-pressed="false">综合评价排序 ⇅</button>
+                            <span class="custom-tooltip">依照历史用户对阿姨的平均打星由高到低排序</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 人员卡片网格（结果区） ===== -->
+        <!-- 初始显示全部，筛选后替换 -->
+        <section class="worker-section">
+            <div class="container">
+                <div class="aunt-search" role="search">
+                    <input id="auntSearchInput" type="search" placeholder="输入阿姨姓名搜索..." aria-label="输入阿姨姓名搜索">
+                    <button id="auntSearchButton" type="button">搜索</button>
+                </div>
+                <div id="workerGrid" class="worker-grid">
+                    <p class="loading-text">⏳ 正在加载服务人员数据…</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================== 页脚 =================== -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 邻里互助 · 让社区更有温度</p>
+        </div>
+    </footer>
+    </div>
+
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+        <div class="login-card">
+            <div class="login-brand" aria-hidden="true">🏡</div>
+            <h2 id="authModalTitle">邻里互助</h2>
+            <p class="login-subtitle">登录或注册，开启安心社区服务</p>
+
+            <div class="auth-tabs" role="tablist" aria-label="账号操作">
+                <button id="loginTab" class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">登录</button>
+                <button id="registerTab" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel">注册</button>
+            </div>
+
+            <section id="loginPanel" class="auth-panel active" role="tabpanel" aria-labelledby="loginTab">
+                <label class="login-label" for="loginPhone">手机号</label>
+                <input id="loginPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="loginCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="loginGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <p id="loginError" class="login-error" role="alert"></p>
+                <button id="loginButton" class="login-submit" type="button">立即登录</button>
+            </section>
+
+            <section id="registerPanel" class="auth-panel" role="tabpanel" aria-labelledby="registerTab" hidden>
+                <label class="login-label" for="registerPhone">手机号</label>
+                <input id="registerPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号">
+                <div class="verify-row">
+                    <input id="registerCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码">
+                    <button id="registerGetCode" class="get-code-button" type="button">获取验证码</button>
+                </div>
+                <label class="login-label field-spacing" for="registerNickname">昵称</label>
+                <input id="registerNickname" class="login-input" type="text" maxlength="20" autocomplete="nickname" placeholder="请输入昵称">
+                <div class="avatar-upload-row">
+                    <div id="registerAvatarPreview" class="avatar-preview" aria-label="头像预览">👤</div>
+                    <div class="avatar-upload-control">
+                        <label class="login-label" for="registerAvatar">上传头像（选填）</label>
+                        <input id="registerAvatar" class="avatar-file-input" type="file" accept="image/*">
+                        <small>支持 JPG、PNG 等常见图片格式</small>
+                    </div>
+                </div>
+                <p id="registerError" class="login-error" role="alert"></p>
+                <button id="registerButton" class="login-submit" type="button">立即注册</button>
+            </section>
+        </div>
+    </div>
+
+    <!-- =================== 数据源 =================== -->
+    <script src="data.js"></script>
+    <script src="mock-reviews.js"></script>
+
+    <!-- =================== JavaScript =================== -->
+    <script>
+
+    // ====================================================
+    // 2️⃣ 渲染函数 — 将人员数据数组生成卡片 HTML
+    //    新增字段：居住小区、上班时间、从业年限
+    // ====================================================
+
+    function readPublishedAunties() {
+        try {
+            const storedData = JSON.parse(localStorage.getItem("auntiesData") || "[]");
+            if (!Array.isArray(storedData)) return [];
+
+            // 陈桂芳不再参与展示；若她来自旧的用户发布缓存，同时清理持久化数据。
+            const cleanedData = storedData.filter(function (auntie) {
+                return auntie && String(auntie.name || "").trim() !== "陈桂芳";
+            });
+            if (cleanedData.length !== storedData.length) {
+                localStorage.setItem("auntiesData", JSON.stringify(cleanedData));
+            }
+            return cleanedData;
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function readCurrentUser() {
+        try {
+            return JSON.parse(localStorage.getItem("currentUser") || "null");
+        } catch (error) {
+            return null;
+        }
+    }
+
+    // 将测试服务者账号绑定到一条现有阿姨数据；重复执行不会产生重复记录。
+    function ensureTestWorkerFirst() {
+        const testPhone = "12345678909";
+        let storedData = readPublishedAunties();
+        let testWorker = storedData.find(function (auntie) {
+            return auntie && String(auntie.phone || "") === testPhone;
+        });
+
+        if (!testWorker) {
+            const sourceWorker = serviceData.find(function (auntie) {
+                return String(auntie.id) === "16";
+            }) || serviceData[0] || storedData[0];
+            if (!sourceWorker) return storedData;
+            testWorker = Object.assign({}, sourceWorker, {
+                name: "测试用户",
+                phone: testPhone,
+                avatar: "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23e5e7eb'/%3E%3Ccircle cx='100' cy='76' r='36' fill='%239ca3af'/%3E%3Cpath d='M38 184c5-40 28-62 62-62s57 22 62 62' fill='%239ca3af'/%3E%3C/svg%3E"
+            });
+        }
+
+        testWorker.name = "测试用户";
+        testWorker.phone = testPhone;
+
+        storedData = storedData.filter(function (auntie) {
+            return auntie !== testWorker && String(auntie.phone || "") !== testPhone &&
+                String(auntie.id) !== String(testWorker.id);
+        });
+        storedData.unshift(testWorker);
+        localStorage.setItem("auntiesData", JSON.stringify(storedData));
+        return storedData;
+    }
+
+    // 新报名数据在前，固定的50位服务人员数据在后。
+    const publishedAunties = ensureTestWorkerFirst();
+    const publishedIds = new Set(publishedAunties.map(function (auntie) { return String(auntie.id); }));
+    let allWorkers = [...publishedAunties, ...serviceData.filter(function (auntie) {
+        return !publishedIds.has(String(auntie.id));
+    })].filter(function (auntie) {
+        return auntie && String(auntie.name || "").trim() !== "陈桂芳";
+    });
+    let isSortedByRating = sessionStorage.getItem("auntList.isSortedByRating") === "true";
+    let originalAuntsData = JSON.parse(JSON.stringify(allWorkers));
+    let savedScrollPosition = 0;
+    const LIST_SCROLL_KEY = "auntList.savedScrollPosition";
+    const LIST_SCROLL_PENDING_KEY = "auntList.restoreScrollPending";
+
+    function saveListScrollPosition() {
+        savedScrollPosition = window.scrollY || document.documentElement.scrollTop || 0;
+        sessionStorage.setItem(LIST_SCROLL_KEY, String(savedScrollPosition));
+        sessionStorage.setItem(LIST_SCROLL_PENDING_KEY, "true");
+    }
+
+    function restoreListScrollPosition() {
+        if (sessionStorage.getItem(LIST_SCROLL_PENDING_KEY) !== "true") return;
+        const storedPosition = Number(sessionStorage.getItem(LIST_SCROLL_KEY));
+        savedScrollPosition = Number.isFinite(storedPosition) ? storedPosition : 0;
+
+        // 等待列表 DOM 和图片卡片进入布局后再恢复，避免渲染过程把滚动位置顶回去。
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+                window.scrollTo({ top: savedScrollPosition, left: 0, behavior: "auto" });
+                sessionStorage.removeItem(LIST_SCROLL_PENDING_KEY);
+            });
+        });
+    }
+
+    /**
+     * renderWorkers(workers)
+     * @param {Array} workers — 服务人员数据数组
+     */
+    function renderWorkers(workers) {
+        const grid = document.getElementById("workerGrid");
+        const currentUser = readCurrentUser();
+
+        // 如果筛选结果为空，显示友善提示
+        if (workers.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-result">
+                    <p>😅 未找到符合条件的阿姨，换个名字试试吧~</p>
+                </div>
+            `;
+            return;
+        }
+
+        // 遍历数组，生成卡片 HTML
+        const html = workers.map(function (worker) {
+            const canDelete = Boolean(
+                worker.publisher &&
+                currentUser &&
+                worker.publisher === currentUser.nickname
+            );
+            return `
+                <div class="worker-card">
+                    <!-- 真人头像：使用 <img> 标签加载外部图片，圆形裁剪由 CSS .person-avatar 控制 -->
+                    <img src="${worker.avatar}" alt="${worker.name}" class="person-avatar" loading="lazy" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(worker.name)}&background=random&color=fff';">
+                    <!-- 姓名 + 年龄 -->
+                    <h3 class="worker-name">${worker.name} <span class="worker-age">${worker.age} 岁</span></h3>
+                    <!-- 服务类型 -->
+                    <p class="worker-service">📌 ${worker.serviceType}</p>
+                    <!-- 时薪 -->
+                    <p class="worker-rate">💰 <strong>${worker.hourlyRate} 元/时</strong></p>
+                    <!-- 新字段：居住小区 + 上班时间 + 从业年限 -->
+                    <p class="worker-meta">
+                        🏠 ${worker.community} &nbsp;|&nbsp; 🕐 ${worker.workTime} &nbsp;|&nbsp; 📅 ${worker.yearsExp} 年经验
+                    </p>
+                    <!-- 个人优势 -->
+                    <p class="worker-strength">⭐ ${worker.strengths}</p>
+                    <!-- 服务者端仅保留评价入口，不提供预约操作 -->
+                    <div class="worker-actions">
+                        <a class="btn-review" href="worker-review.html?id=${encodeURIComponent(worker.id)}&name=${encodeURIComponent(worker.name)}">查看评价</a>
+                    </div>
+                    ${canDelete ? `
+                        <button type="button" class="btn-delete-publish" data-publish-id="${worker.id}">
+                            删除我的发布
+                        </button>
+                    ` : ""}
+                </div>
+            `;
+        }).join("");
+
+        grid.innerHTML = html;
+    }
+
+    // ====================================================
+    // 3️⃣ 筛选逻辑 — 多条件综合判断
+    // ====================================================
+
+    /**
+     * filterWorkers()
+     * 读取所有筛选控件的值，对 serviceData 进行过滤，
+     * 然后重新渲染。没有选中的条件视为不限制。
+     */
+    function filterWorkers() {
+        // ---- 读取各筛选控件的值 ----
+
+        // 服务类型：如果选中了具体类型，字符串非空
+        const serviceVal = document.getElementById("filterService").value;
+        // 居住小区
+        const communityVal = document.getElementById("filterCommunity").value;
+        // 上班时间
+        const workTimeVal = document.getElementById("filterWorkTime").value;
+        // 最高时薪：input type="number" 空值时 value 为 ""，需转换
+        const rateVal = document.getElementById("filterRate").value;
+        const maxRate = rateVal === "" ? Infinity : Number(rateVal);
+        // 最高年龄
+        const ageVal = document.getElementById("filterAge").value;
+        const maxAge = ageVal === "" ? Infinity : Number(ageVal);
+
+        // ---- 用 Array.filter() 做多条件过滤 ----
+
+        const filtered = allWorkers.filter(function (worker) {
+            // 服务类型：如果下拉选了具体值，必须精确匹配
+            if (serviceVal !== "" && worker.serviceType !== serviceVal) {
+                return false;
+            }
+            // 居住小区
+            if (communityVal !== "" && worker.community !== communityVal) {
+                return false;
+            }
+            // 上班时间
+            if (workTimeVal !== "" && worker.workTime !== workTimeVal) {
+                return false;
+            }
+            // 最高时薪：worker.hourlyRate 不能超过 maxRate
+            if (worker.hourlyRate > maxRate) {
+                return false;
+            }
+            // 最高年龄：worker.age 不能超过 maxAge
+            if (worker.age > maxAge) {
+                return false;
+            }
+            // 所有条件都通过了，保留这条数据
+            return true;
+        });
+
+        // ---- 渲染过滤后的结果 ----
+        renderWorkers(filtered);
+    }
+
+    /**
+     * resetFilters()
+     * 恢复所有筛选控件到默认值（空/不限），
+     * 并重新渲染全部数据。
+     */
+    function resetFilters() {
+        document.getElementById("filterService").value = "";
+        document.getElementById("filterCommunity").value = "";
+        document.getElementById("filterWorkTime").value = "";
+        document.getElementById("filterRate").value = "";
+        document.getElementById("filterAge").value = "";
+        document.getElementById("auntSearchInput").value = "";
+        renderWorkers(allWorkers);
+    }
+
+    function searchAunties() {
+        const keyword = document.getElementById("auntSearchInput").value.trim();
+        const matchedWorkers = allWorkers.filter(function (worker) {
+            return String(worker.name || "").includes(keyword);
+        });
+        renderWorkers(matchedWorkers);
+    }
+
+    function readReviews() {
+        try {
+            const reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
+            return Array.isArray(reviews) ? reviews : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function getAverageRating(worker, reviews) {
+        const workerReviews = reviews.filter(function (review) {
+            if (review.auntId !== undefined && review.auntId !== null && worker.id !== undefined) {
+                return String(review.auntId) === String(worker.id);
+            }
+            return review.auntName === worker.name;
+        });
+        if (workerReviews.length === 0) return 0;
+        const totalStars = workerReviews.reduce(function (sum, review) {
+            const stars = Number(review.stars);
+            return sum + (Number.isFinite(stars) ? stars : 0);
+        }, 0);
+        return totalStars / workerReviews.length;
+    }
+
+    function getRatingSortedWorkers(workers) {
+        const reviews = readReviews();
+        const testWorker = workers.find(function (worker) {
+            return String(worker.phone || "") === "12345678909";
+        });
+        const sortableWorkers = workers.filter(function (worker) { return worker !== testWorker; });
+        const sortedWorkers = sortableWorkers.map(function (worker, index) {
+            return { worker: worker, index: index, averageRating: getAverageRating(worker, reviews) };
+        }).sort(function (a, b) {
+            return b.averageRating - a.averageRating || a.index - b.index;
+        }).map(function (item) {
+            return item.worker;
+        });
+        return testWorker ? [testWorker, ...sortedWorkers] : sortedWorkers;
+    }
+
+    function applyRatingSortState() {
+        const sortButton = document.getElementById("sortByRatingBtn");
+        sortButton.classList.toggle("active", isSortedByRating);
+        sortButton.setAttribute("aria-pressed", String(isSortedByRating));
+        allWorkers = isSortedByRating
+            ? getRatingSortedWorkers(JSON.parse(JSON.stringify(originalAuntsData)))
+            : JSON.parse(JSON.stringify(originalAuntsData));
+        renderWorkers(allWorkers);
+    }
+
+    function toggleRatingSort() {
+        isSortedByRating = !isSortedByRating;
+        sessionStorage.setItem("auntList.isSortedByRating", String(isSortedByRating));
+        applyRatingSortState();
+    }
+
+    function deletePublishedAuntie(publishId) {
+        if (!window.confirm("确定要删除这条求职信息吗？")) return;
+
+        const currentUser = readCurrentUser();
+        if (!currentUser || !currentUser.nickname) {
+            alert("登录状态已失效，请重新登录！");
+            return;
+        }
+
+        const publishedAunties = readPublishedAunties();
+        const target = publishedAunties.find(function (auntie) {
+            return String(auntie.id) === String(publishId);
+        });
+        if (!target || target.publisher !== currentUser.nickname) {
+            alert("您没有权限删除这条求职信息！");
+            return;
+        }
+
+        const remainingAunties = publishedAunties.filter(function (auntie) {
+            return String(auntie.id) !== String(publishId);
+        });
+        localStorage.setItem("auntiesData", JSON.stringify(remainingAunties));
+        originalAuntsData = JSON.parse(JSON.stringify([...remainingAunties, ...serviceData].filter(function (auntie) {
+            return auntie && String(auntie.name || "").trim() !== "陈桂芳";
+        })));
+        applyRatingSortState();
+        alert("发布信息已删除！");
+    }
+
+    // ====================================================
+    // 5️⃣ 绑定事件 + 页面初始化
+    // ====================================================
+
+    // 页面加载完成后，首次渲染全部数据
+    window.addEventListener("load", function () {
+        applyRatingSortState();
+
+        // 绑定"确认筛选"按钮的点击事件
+        document.getElementById("filterBtn").addEventListener("click", filterWorkers);
+
+        // 绑定"重置"按钮的点击事件
+        document.getElementById("resetBtn").addEventListener("click", resetFilters);
+
+        // 使用事件委托处理动态生成的评价与删除按钮
+        document.getElementById("workerGrid").addEventListener("click", function (event) {
+            const reviewLink = event.target.closest(".btn-review");
+            if (reviewLink) {
+                saveListScrollPosition();
+                return;
+            }
+
+            const deleteButton = event.target.closest(".btn-delete-publish");
+            if (deleteButton) {
+                deletePublishedAuntie(deleteButton.dataset.publishId);
+                return;
+            }
+
+        });
+
+        document.getElementById("auntSearchButton").addEventListener("click", searchAunties);
+        document.getElementById("auntSearchInput").addEventListener("keydown", function (event) {
+            if (event.key === "Enter") { event.preventDefault(); searchAunties(); }
+        });
+        document.getElementById("sortByRatingBtn").addEventListener("click", toggleRatingSort);
+
+        // 额外优化：在输入框里按回车键也触发筛选（用键盘事件）
+        const rateInput = document.getElementById("filterRate");
+        const ageInput = document.getElementById("filterAge");
+        rateInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") filterWorkers();
+        });
+        ageInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") filterWorkers();
+        });
+    });
+
+    // pageshow 同时覆盖普通返回和浏览器 BFCache 恢复场景。
+    window.addEventListener("pageshow", function () {
+        // BFCache 返回时重新读取开关和最新评价，按钮颜色与排序结果同步恢复。
+        isSortedByRating = sessionStorage.getItem("auntList.isSortedByRating") === "true";
+        applyRatingSortState();
+        restoreListScrollPosition();
+    });
+
+    </script>
+
+    <div id="mascot-widget" aria-label="邻里互助小助手">
+        <div class="speech-bubble" id="mascot-bubble" role="status" aria-live="polite"></div>
+        <div id="lottie-icon" role="button" tabindex="0" aria-label="拖动或点击小助手"></div>
+        <button class="close-btn" id="mascot-close" type="button" aria-label="关闭小助手">×</button>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+    <script src="cleanerData.js"></script>
+    <script src="mascot.js"></script>
+</body>
+</html>

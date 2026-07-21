@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="查看历史服务、发表评价并向社区管理员提交意见反馈">
+    <title>我的服务与反馈｜邻里互助</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='85' font-size='85'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="feedback.css">
+    <link rel="stylesheet" href="booking-modal.css">
+    <script>
+        try {
+            if (localStorage.getItem("isElderlyMode") === "true") {
+                document.documentElement.classList.add("elder-mode");
+                new MutationObserver(function (_, observer) {
+                    if (document.body) { document.body.classList.add("elder-mode"); observer.disconnect(); }
+                }).observe(document.documentElement, { childList: true });
+            }
+        } catch (error) { /* localStorage 不可用时保持普通模式 */ }
+    </script>
+    <script src="avatar-utils.js"></script>
+    <script src="elder-mode.js" defer></script>
+    <script src="dataService.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="parallax.js" defer></script>
+    <script src="data.js" defer></script>
+    <script src="booking-modal.js" defer></script>
+    <script src="feedback.js" defer></script>
+</head>
+<body class="no-fouc">
+    <div id="global-fixed-bg" aria-hidden="true"><div class="bg-overlay"></div><div id="particle-layer"></div></div>
+    <div class="main-content">
+        <header class="navbar">
+            <div class="container nav-container">
+                <a href="index.html" class="logo">🏡 邻里互助</a>
+                <nav class="nav-links">
+                    <a href="index.html">首页</a><a href="list.html">找阿姨</a>
+                    <a id="dynamic-nav-item" href="feedback.html" class="active" aria-current="page">服务与反馈</a><a href="about.html">关于我们</a>
+                </nav>
+                <div class="nav-actions">
+                    <button id="elderToggle" class="elder-toggle" type="button" aria-pressed="false">👓 长辈模式</button>
+                    <div class="user-info" aria-live="polite" tabindex="0" aria-haspopup="menu">
+                        <span class="user-placeholder" aria-hidden="true">👤</span><span class="user-name">未登录</span>
+                        <div class="user-dropdown" role="menu"><button class="logout-button" type="button" role="menuitem">退出登录</button></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="feedback-page">
+            <div class="container feedback-container">
+                <section class="page-intro" aria-labelledby="pageTitle">
+                    <p class="eyebrow">每一次服务，都值得被认真记录</p>
+                    <h1 id="pageTitle">我的服务与反馈</h1>
+                    <p>回顾您的历史服务、分享真实体验，也可以随时把建议告诉社区管理员。</p>
+                </section>
+
+                <div class="service-tabs" role="tablist" aria-label="服务与反馈功能">
+                    <button id="transactionsTab" class="service-tab active" type="button" role="tab" aria-selected="true" aria-controls="transactionsPanel">历史交易与评价</button>
+                    <button id="systemTab" class="service-tab" type="button" role="tab" aria-selected="false" aria-controls="systemPanel">系统意见反馈</button>
+                </div>
+
+                <section id="transactionsPanel" class="tab-panel active" role="tabpanel" aria-labelledby="transactionsTab">
+                    <div class="card module-card">
+                        <div class="section-heading"><div><p class="eyebrow">服务足迹</p><h2>预约与历史记录</h2><p>随时查看预约进度，并在交易完成后分享真实服务体验。</p></div><span id="transactionCount" class="record-count">0 条</span></div>
+                        <div class="record-tabs" role="tablist" aria-label="预约与历史记录">
+                            <button id="reservationsRecordTab" class="record-tab active" type="button" role="tab" aria-selected="true" aria-controls="reservation-list">我的预约记录</button>
+                            <button id="historyRecordTab" class="record-tab" type="button" role="tab" aria-selected="false" aria-controls="history-list">历史交易记录</button>
+                        </div>
+                        <div id="reservation-list" class="transaction-list record-list" role="tabpanel" aria-labelledby="reservationsRecordTab" aria-live="polite"></div>
+                        <div id="history-list" class="transaction-list record-list" role="tabpanel" aria-labelledby="historyRecordTab" aria-live="polite" hidden></div>
+                    </div>
+                </section>
+
+                <section id="systemPanel" class="tab-panel" role="tabpanel" aria-labelledby="systemTab" hidden>
+                    <div class="workspace">
+                        <section class="card compose-card" aria-labelledby="composeTitle">
+                            <div class="section-heading"><div><p class="eyebrow">我们认真倾听</p><h2 id="composeTitle">系统意见反馈</h2><p>请尽量描述清楚问题、发生时间及您的诉求。</p></div></div>
+                            <div class="warm-notice">💡 您的反馈将直接提交给社区管理员，我们会在收到后尽快为您处理并回复。</div>
+                            <form id="feedbackForm" novalidate>
+                                <div class="category-field">
+                                    <label for="feedbackCategory">反馈类型</label>
+                                    <select id="feedbackCategory" name="category" required>
+                                        <option value="系统功能异常">系统功能异常</option>
+                                        <option value="界面与体验建议">界面与体验建议</option>
+                                        <option value="账号与订单问题">账号与订单问题</option>
+                                        <option value="平台规则与政策">平台规则与政策</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                    <div id="otherCategoryField" class="other-category-field" hidden>
+                                        <label for="otherCategory">其他问题概括</label>
+                                        <input type="text" id="otherCategory" maxlength="40" placeholder="请一句话概括您的问题">
+                                    </div>
+                                </div>
+                                <label for="feedbackContent">反馈或投诉内容</label>
+                                <textarea id="feedbackContent" name="content" rows="6" maxlength="1000" placeholder="例如：服务过程中遇到的问题，或您希望我们改进的地方……" required></textarea>
+                                <div class="form-footer"><span id="charCount" class="char-count">0 / 1000</span><button id="submitFeedback" type="submit">提交反馈</button></div>
+                                <p id="feedbackMessage" class="form-message" role="status" aria-live="polite"></p>
+                            </form>
+                        </section>
+                        <section class="history-section" aria-labelledby="historyTitle">
+                            <div class="history-heading"><div><p class="eyebrow">仅当前账号可见</p><h2 id="historyTitle">我的历史反馈</h2></div><span id="recordCount" class="record-count">0 条</span></div>
+                            <div id="feedbackList" class="feedback-list" aria-live="polite"></div>
+                            <div id="emptyState" class="empty-state" hidden><span aria-hidden="true">💬</span><h3>还没有反馈记录</h3><p>提交后的内容和管理员回复会显示在这里。</p></div>
+                        </section>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer class="footer"><div class="container"><p>&copy; 2026 邻里互助 · 让社区更有温度</p></div></footer>
+    </div>
+
+    <div id="bookingModal" class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle" aria-hidden="true">
+        <div class="booking-backdrop" data-modal-close></div>
+        <div class="booking-dialog" role="document">
+            <button type="button" class="booking-close" data-modal-close aria-label="关闭预约弹窗">&times;</button>
+            <div class="booking-header">
+                <span class="booking-icon" aria-hidden="true">🤝</span>
+                <h2 id="bookingModalTitle">预约线下面谈</h2>
+                <p>请选择您期望的面谈时间与地点</p>
+                <p id="bookingWorkerInfo" class="booking-worker-info"></p>
+            </div>
+            <div class="booking-form">
+                <div class="booking-field"><label for="bookingTime">面谈时间 <span class="required">*</span></label><input type="datetime-local" id="bookingTime"></div>
+                <div class="booking-field"><label for="bookingLocation">面谈地点 <span class="required">*</span></label><input type="text" id="bookingLocation" placeholder="请输入详细面谈地址（如：阳光小区南门咖啡厅）"></div>
+                <p id="bookingError" class="booking-error" aria-live="polite"></p>
+            </div>
+            <div class="booking-actions"><button type="button" id="bookingCancel" class="booking-cancel">取消</button><button type="button" id="bookingConfirm" class="booking-confirm">确认提交</button></div>
+        </div>
+    </div>
+
+    <div id="reviewModal" class="review-modal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" hidden>
+        <div class="review-dialog">
+            <div id="closeReviewModal" class="close-btn" role="button" tabindex="0" aria-label="关闭评价弹窗">✕</div>
+            <header class="review-dialog-header">
+                <p class="eyebrow">分享服务体验</p>
+                <h2 id="reviewModalTitle">评价本次服务</h2>
+                <p id="reviewServiceInfo" class="review-service-info"></p>
+            </header>
+            <fieldset class="star-field">
+                <legend>服务评分</legend>
+                <div id="reviewStars" class="star-picker" role="radiogroup" aria-label="选择评分">
+                    <span class="star-rating" data-stars="1" role="radio" tabindex="0" aria-checked="false" aria-label="1 星">★</span>
+                    <span class="star-rating" data-stars="2" role="radio" tabindex="-1" aria-checked="false" aria-label="2 星">★</span>
+                    <span class="star-rating" data-stars="3" role="radio" tabindex="-1" aria-checked="false" aria-label="3 星">★</span>
+                    <span class="star-rating" data-stars="4" role="radio" tabindex="-1" aria-checked="false" aria-label="4 星">★</span>
+                    <span class="star-rating" data-stars="5" role="radio" tabindex="-1" aria-checked="false" aria-label="5 星">★</span>
+                </div>
+                <p id="rating-text" class="rating-feedback-text" aria-live="polite">点击星星，为本次服务打分</p>
+            </fieldset>
+            <div class="review-input-group">
+                <label for="reviewContent">文字评价</label>
+                <textarea id="reviewContent" maxlength="500" rows="5" placeholder="说说阿姨的服务态度、专业程度等……"></textarea>
+            </div>
+            <p id="reviewMessage" class="form-message" role="status" aria-live="polite"></p>
+            <div class="btn-container"><button id="cancelReview" class="btn-cancel" type="button">暂不评价</button><button id="saveReview" class="btn-submit" type="button">提交评价</button></div>
+        </div>
+    </div>
+
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+        <div class="login-card"><div class="login-brand" aria-hidden="true">🏡</div><h2 id="authModalTitle">邻里互助</h2><p class="login-subtitle">登录或注册，开启安心社区服务</p>
+            <div class="auth-tabs" role="tablist" aria-label="账号操作"><button id="loginTab" class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">登录</button><button id="registerTab" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel">注册</button></div>
+            <section id="loginPanel" class="auth-panel active" role="tabpanel" aria-labelledby="loginTab"><label class="login-label" for="loginPhone">手机号</label><input id="loginPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号"><div class="verify-row"><input id="loginCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码"><button id="loginGetCode" class="get-code-button" type="button">获取验证码</button></div><p id="loginError" class="login-error" role="alert"></p><button id="loginButton" class="login-submit" type="button">立即登录</button></section>
+            <section id="registerPanel" class="auth-panel" role="tabpanel" aria-labelledby="registerTab" hidden><label class="login-label" for="registerPhone">手机号</label><input id="registerPhone" class="login-input" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="请输入 11 位手机号"><div class="verify-row"><input id="registerCode" class="login-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="请输入验证码"><button id="registerGetCode" class="get-code-button" type="button">获取验证码</button></div><label class="login-label field-spacing" for="registerNickname">昵称</label><input id="registerNickname" class="login-input" type="text" maxlength="20" autocomplete="nickname" placeholder="请输入昵称"><div class="avatar-upload-row"><div id="registerAvatarPreview" class="avatar-preview" aria-label="头像预览">👤</div><div class="avatar-upload-control"><label class="login-label" for="registerAvatar">上传头像（选填）</label><input id="registerAvatar" class="avatar-file-input" type="file" accept="image/*"><small>支持 JPG、PNG 等常见图片格式</small></div></div><p id="registerError" class="login-error" role="alert"></p><button id="registerButton" class="login-submit" type="button">立即注册</button></section>
+        </div>
+    </div>
+</body>
+</html>
