@@ -367,19 +367,31 @@
     reviewModal.addEventListener("click", function (event) { if (event.target === reviewModal) closeReviewModal(); });
     document.addEventListener("keydown", function (event) { if (event.key === "Escape" && !reviewModal.hidden) closeReviewModal(); });
     feedbackContent.addEventListener("input", function () { document.getElementById("charCount").textContent = feedbackContent.value.length + " / 1000"; setMessage(feedbackMessage, "", false); });
+    function syncFeedbackCategoryTags() {
+        document.querySelectorAll("#feedbackCategoryTags .feedback-category-tag").forEach(function (tag) {
+            tag.classList.toggle("active", tag.dataset.category === feedbackCategory.value);
+        });
+    }
+    document.getElementById("feedbackCategoryTags").addEventListener("click", function (event) {
+        var tag = event.target.closest(".feedback-category-tag");
+        if (!tag) return;
+        feedbackCategory.value = tag.dataset.category;
+        feedbackCategory.dispatchEvent(new Event("change"));
+    });
     feedbackCategory.addEventListener("change", function () {
         var isOther = feedbackCategory.value === "其他";
         otherCategoryField.hidden = !isOther;
         otherCategory.required = isOther;
         if (!isOther) otherCategory.value = "";
         else otherCategory.focus();
+        syncFeedbackCategoryTags();
         setMessage(feedbackMessage, "", false);
     });
     feedbackForm.addEventListener("submit", function (event) {
         event.preventDefault(); var activeUser = window.dataService.getCurrentUser(); if (!activeUser || !activeUser.phone) { window.location.href = "index.html"; return; }
         var category = feedbackCategory.value === "其他" ? otherCategory.value.trim() : feedbackCategory.value;
         if (!category) { setMessage(feedbackMessage, "请一句话概括您的问题。", false); otherCategory.focus(); return; }
-        try { window.dataService.createFeedback({ userPhone: activeUser.phone, category: category, content: feedbackContent.value }); feedbackForm.reset(); otherCategoryField.hidden = true; otherCategory.required = false; document.getElementById("charCount").textContent = "0 / 1000"; setMessage(feedbackMessage, "反馈已提交，我们会尽快查看。", true); renderFeedbackList(); }
+        try { window.dataService.createFeedback({ userPhone: activeUser.phone, category: category, content: feedbackContent.value }); feedbackForm.reset(); otherCategoryField.hidden = true; otherCategory.required = false; syncFeedbackCategoryTags(); document.getElementById("charCount").textContent = "0 / 1000"; setMessage(feedbackMessage, "反馈已提交，我们会尽快查看。", true); renderFeedbackList(); }
         catch (error) { setMessage(feedbackMessage, error.message, false); }
     });
 

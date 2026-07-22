@@ -79,15 +79,23 @@
                             <div class="section-heading"><div><p class="eyebrow">我们认真倾听</p><h2 id="composeTitle">系统意见反馈</h2><p>请尽量描述清楚问题、发生时间及您的诉求。</p></div></div>
                             <div class="warm-notice">💡 您的反馈将直接提交给社区管理员，我们会在收到后尽快为您处理并回复。</div>
                             <form id="feedbackForm" novalidate>
+                                <div class="feedback-card">
                                 <div class="category-field">
                                     <label for="feedbackCategory">反馈类型</label>
-                                    <select id="feedbackCategory" name="category" required>
+                                    <select id="feedbackCategory" class="category-select-native" name="category" required aria-hidden="true" tabindex="-1">
                                         <option value="系统功能异常">系统功能异常</option>
                                         <option value="界面与体验建议">界面与体验建议</option>
                                         <option value="账号与订单问题">账号与订单问题</option>
                                         <option value="平台规则与政策">平台规则与政策</option>
                                         <option value="其他">其他</option>
                                     </select>
+                                    <div id="feedbackCategoryTags" class="feedback-category-tags" role="group" aria-label="反馈类型">
+                                        <button type="button" class="feedback-category-tag active" data-category="系统功能异常">🐛 系统异常</button>
+                                        <button type="button" class="feedback-category-tag" data-category="界面与体验建议">💡 体验建议</button>
+                                        <button type="button" class="feedback-category-tag" data-category="账号与订单问题">🧾 账号订单</button>
+                                        <button type="button" class="feedback-category-tag" data-category="平台规则与政策">📋 平台规则</button>
+                                        <button type="button" class="feedback-category-tag" data-category="其他">✍️ 其他</button>
+                                    </div>
                                     <div id="otherCategoryField" class="other-category-field" hidden>
                                         <label for="otherCategory">其他问题概括</label>
                                         <input type="text" id="otherCategory" maxlength="40" placeholder="请一句话概括您的问题">
@@ -95,7 +103,8 @@
                                 </div>
                                 <label for="feedbackContent">反馈或投诉内容</label>
                                 <textarea id="feedbackContent" name="content" rows="6" maxlength="1000" placeholder="例如：服务过程中遇到的问题，或您希望我们改进的地方……" required></textarea>
-                                <div class="form-footer"><span id="charCount" class="char-count">0 / 1000</span><button id="submitFeedback" type="submit">提交反馈</button></div>
+                                </div>
+                                <div class="form-footer"><span id="charCount" class="char-count">0 / 1000</span><div class="submit-feedback-actions"><img src="邮箱.jpg" class="watermark-img" alt="水印"><button id="submitFeedback" type="submit">提交反馈</button></div></div>
                                 <p id="feedbackMessage" class="form-message" role="status" aria-live="polite"></p>
                             </form>
                         </section>

@@ -352,14 +352,25 @@
     document.getElementById("workerHistoryTab").addEventListener("click", function () { activateRecordTab(false); });
     document.getElementById("transactionsTab").addEventListener("click", function () { activateServiceTab(true); renderOrders(); });
     document.getElementById("systemTab").addEventListener("click", function () { activateServiceTab(false); renderFeedbackList(); });
-    feedbackCategory.addEventListener("change", function () { var show = feedbackCategory.value === "其他"; otherCategoryField.hidden = !show; otherCategory.required = show; if (!show) otherCategory.value = ""; });
+    function syncFeedbackCategoryTags() {
+        document.querySelectorAll("#feedbackCategoryTags .feedback-category-tag").forEach(function (tag) {
+            tag.classList.toggle("active", tag.dataset.category === feedbackCategory.value);
+        });
+    }
+    document.getElementById("feedbackCategoryTags").addEventListener("click", function (event) {
+        var tag = event.target.closest(".feedback-category-tag");
+        if (!tag) return;
+        feedbackCategory.value = tag.dataset.category;
+        feedbackCategory.dispatchEvent(new Event("change"));
+    });
+    feedbackCategory.addEventListener("change", function () { var show = feedbackCategory.value === "其他"; otherCategoryField.hidden = !show; otherCategory.required = show; if (!show) otherCategory.value = ""; syncFeedbackCategoryTags(); });
     feedbackContent.addEventListener("input", function () { document.getElementById("charCount").textContent = feedbackContent.value.length + " / 1000"; });
     feedbackForm.addEventListener("submit", function (event) {
         event.preventDefault(); var category = feedbackCategory.value === "其他" ? otherCategory.value.trim() : feedbackCategory.value;
         if (!category || !feedbackContent.value.trim()) { feedbackMessage.textContent = "请完整填写反馈类型和内容。"; return; }
         try {
             window.dataService.createFeedback({ userPhone: currentUser.phone, category: category, content: feedbackContent.value });
-            feedbackForm.reset(); otherCategoryField.hidden = true; document.getElementById("charCount").textContent = "0 / 1000"; feedbackMessage.textContent = "反馈已提交，我们会尽快查看。"; feedbackMessage.classList.add("success"); renderFeedbackList();
+            feedbackForm.reset(); otherCategoryField.hidden = true; syncFeedbackCategoryTags(); document.getElementById("charCount").textContent = "0 / 1000"; feedbackMessage.textContent = "反馈已提交，我们会尽快查看。"; feedbackMessage.classList.add("success"); renderFeedbackList();
         } catch (error) { feedbackMessage.textContent = error.message; feedbackMessage.classList.remove("success"); }
     });
 
