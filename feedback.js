@@ -324,7 +324,8 @@
     }
 
     function createFeedbackCard(record) {
-        var article = makeElement("article", "feedback-item"); var main = makeElement("div", "feedback-main"); var meta = makeElement("div", "feedback-meta");
+        var isReplied = Boolean(record.reply) || ["replied", "resolved", "closed"].indexOf(record.status) !== -1;
+        var article = makeElement("article", "feedback-item " + (isReplied ? "feedback-replied" : "feedback-pending")); var main = makeElement("div", "feedback-main"); var meta = makeElement("div", "feedback-meta");
         var time = makeElement("time", "", formatTime(record.timestamp)); time.dateTime = record.timestamp;
         meta.append(time, makeElement("span", "status " + (record.status || "pending"), STATUS_LABELS[record.status] || "待处理"));
         main.append(meta, makeElement("span", "feedback-category-tag", record.category || "未分类"), makeElement("p", "feedback-content", record.content)); article.append(main);

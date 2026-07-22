@@ -1,5 +1,5 @@
 :root { --paper: rgba(255,255,255,.82); --orange:#e9783f; --orange-dark:#c95d2b; --orange-soft:#fff0e4; --brown:#4b372c; --muted:#806f65; --line:#f0d8c7; --success:#39765a; --shadow:0 18px 50px rgba(111,71,39,.12); }
-.feedback-page { padding:64px 0 72px; color:var(--brown); background-color:#faf9f7; }
+.feedback-page { padding:64px 0 72px; color:var(--brown); background:transparent; }
 .submit-feedback-actions { display:flex; align-items:center; gap:10px; }
 .watermark-img { width:76px; height:auto; mix-blend-mode:multiply; opacity:1; filter:brightness(1.08) contrast(1.15); -webkit-mask-image:radial-gradient(circle at center,black 60%,transparent 90%); mask-image:radial-gradient(circle at center,black 60%,transparent 90%); pointer-events:none; }
 .feedback-page button,.feedback-page textarea { font:inherit; }
@@ -113,10 +113,10 @@
 #feedbackForm .feedback-category-tag {
     min-height:auto;
     padding:8px 16px;
-    border:1px solid #FFF1B8;
+    border:1px solid #ffd6df;
     border-radius:20px;
     color:#5C4B3C !important;
-    background:#FFFBE6 !important;
+    background:#fff0f3 !important;
     box-shadow:none !important;
     font-size:14px;
     font-weight:400;
@@ -127,14 +127,14 @@
 #feedbackForm .feedback-category-tag:hover {
     transform:translateY(-1px);
     color:#5C4B3C !important;
-    background:#FFF6C9 !important;
+    background:#ffe4eb !important;
     box-shadow:none;
 }
 
 #feedbackForm .feedback-category-tag.active {
-    border-color:#FFF1B8;
+    border-color:#ffbfcf;
     color:#5C4B3C !important;
-    background:#FFE58F !important;
+    background:#ffd6e0 !important;
     box-shadow:none !important;
     font-weight:700;
 }
@@ -188,7 +188,7 @@
     background-color:#f5f5f5;
     font-size:12px;
 }
-.history-heading { margin-bottom:18px; padding:0 4px; }.feedback-list { display:grid; gap:16px; }.feedback-item { overflow:hidden; border:1px solid rgba(224,190,163,.68); border-radius:20px; background:rgba(255,255,255,.9); box-shadow:0 9px 26px rgba(90,58,32,.08); }.feedback-main { padding:22px 24px; }.feedback-meta { display:flex; justify-content:space-between; gap:12px; margin-bottom:13px; color:var(--muted); font-size:13px; }.status { padding:3px 10px; border-radius:999px; color:#9a552f; background:#fff1df; font-weight:700; }.status.processing { color:#876414; background:#fff7cf; }.status.resolved,.status.closed { color:var(--success); background:#e8f5ed; }.feedback-content { margin-bottom:0; overflow-wrap:anywhere; white-space:pre-wrap; }.admin-reply { padding:18px 24px; border-top:1px solid var(--line); background:var(--orange-soft); }.admin-reply strong { display:block; margin-bottom:5px; color:var(--orange-dark); font-size:14px; }.admin-reply p { margin-bottom:0; white-space:pre-wrap; }.waiting-reply { color:var(--muted); font-size:14px; font-style:italic; }.empty-state { padding:50px 20px; border:1px dashed #ddb99f; border-radius:20px; text-align:center; background:rgba(255,255,255,.55); }.empty-state span { display:block; margin-bottom:10px; font-size:34px; }.empty-state h3 { margin-bottom:6px; }.empty-state p { margin-bottom:0; color:var(--muted); }
+.history-heading { margin-bottom:18px; padding:0 4px; }.feedback-list { display:grid; gap:16px; }.feedback-item { position:relative; overflow:hidden; border:1px solid rgba(224,190,163,.68); border-radius:20px; background:rgba(255,255,255,.9); box-shadow:0 9px 26px rgba(90,58,32,.08); }.feedback-item > * { position:relative; z-index:1; }.feedback-item::after { position:absolute; top:45%; right:10px; z-index:0; transform:translateY(-50%) rotate(-10deg); color:transparent; font-size:56px; font-weight:900; line-height:1; opacity:.1; pointer-events:none; white-space:nowrap; }.feedback-item.feedback-replied::after { content:'REPLIED'; color:#4CAF50; }.feedback-item.feedback-pending::after { content:'PENDING'; color:#FF9800; }.feedback-main { padding:22px 24px; }.feedback-meta { display:flex; justify-content:space-between; gap:12px; margin-bottom:13px; color:var(--muted); font-size:13px; }.status { padding:3px 10px; border-radius:999px; color:#9a552f; background:#fff1df; font-weight:700; }.status.processing { color:#876414; background:#fff7cf; }.status.resolved,.status.closed { color:var(--success); background:#e8f5ed; }.feedback-content { margin-bottom:0; overflow-wrap:anywhere; white-space:pre-wrap; }.admin-reply { padding:18px 24px; border-top:1px solid var(--line); background:var(--orange-soft); }.admin-reply strong { display:block; margin-bottom:5px; color:var(--orange-dark); font-size:14px; }.admin-reply p { margin-bottom:0; white-space:pre-wrap; }.waiting-reply { color:var(--muted); font-size:14px; font-style:italic; }.empty-state { padding:50px 20px; border:1px dashed #ddb99f; border-radius:20px; text-align:center; background:rgba(255,255,255,.55); }.empty-state span { display:block; margin-bottom:10px; font-size:34px; }.empty-state h3 { margin-bottom:6px; }.empty-state p { margin-bottom:0; color:var(--muted); }
 .modal-open { overflow:hidden; }.review-modal { position:fixed; z-index:10000; inset:0; display:grid; place-items:center; padding:20px; background:rgba(55,38,28,.45); backdrop-filter:blur(8px); }.review-dialog { position:relative; width:min(100%,520px); padding:30px; border:1px solid rgba(255,255,255,.95); border-radius:24px; background:rgba(255,252,248,.96); box-shadow:0 28px 80px rgba(55,32,18,.3); }.review-dialog h2 { margin-bottom:8px; }.review-service-info { margin-bottom:20px; color:var(--muted); font-size:14px; }.feedback-page .modal-close { position:absolute; top:15px; right:15px; width:40px; min-height:40px; padding:0; border-radius:50%; color:var(--brown); background:#f7e7dc; box-shadow:none; font-size:25px; }.star-field { margin:0 0 18px; padding:0; border:0; }.star-field legend { margin-bottom:5px; }.star-picker { display:flex; gap:3px; }.feedback-page .star-button { min-width:44px; min-height:44px; padding:0; color:#d8c4b6; background:transparent; box-shadow:none; font-size:34px; line-height:1; }.feedback-page .star-button.selected { color:#f2a13b; text-shadow:0 3px 8px rgba(190,112,18,.2); }.review-dialog textarea { min-height:120px; }.modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }.feedback-page .secondary-button { color:var(--brown); background:#f4e5da; box-shadow:none; }
 
 /* 评价弹窗：紧凑的全宽表单与魔法星级交互 */

@@ -1,5 +1,5 @@
 /** data.js — 50 条永久固定的家政服务人员数据 */
-const serviceData = [
+const serviceDataSource = [
     {
         id: 16,
         name: "张秀芳",
@@ -651,6 +651,11 @@ const serviceData = [
         avatar: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=400&h=400&q=80"
     }
 ];
+
+// 交付版使用项目内置图片，避免运行时依赖外部图床或网络连接。
+const serviceData = serviceDataSource.map(function (worker) {
+    return Object.assign({}, worker, { avatar: "团子落叶.jpg" });
+});
 
 // 显式暴露给评价预热脚本，避免不同脚本文件之间的数据作用域不连通。
 window.auntiesDataForReviews = serviceData;

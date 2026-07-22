@@ -27,37 +27,12 @@
         let offsetX = 0;
         let offsetY = 0;
 
-        if (!window.lottie) {
-            console.error("Lottie 加载失败，请检查 CDN 脚本是否可用。");
-        } else if (typeof cleanerData === "undefined") {
-            console.error("Lottie 初始化失败：未找到 cleanerData，请检查 cleanerData.js 的加载顺序。");
-        } else if (!icon) {
-            console.error("Lottie 初始化失败：找不到 #lottie-icon 容器。");
-        } else {
-            try {
-                console.log("正在使用 cleanerData 初始化小助手动画。");
-                animation = window.lottie.loadAnimation({
-                    container: icon,
-                    renderer: "svg",
-                    loop: true,
-                    autoplay: false,
-                    animationData: cleanerData
-                });
-
-                animation.addEventListener("DOMLoaded", function () {
-                    animation.goToAndStop(0, true);
-                    console.log("Lottie 动画渲染成功：cleanerData");
-                });
-                animation.addEventListener("data_ready", function () {
-                    console.log("Lottie JSON 数据加载成功。");
-                });
-                animation.addEventListener("error", function (error) {
-                    console.error("Lottie 动画解析或渲染出错：", error);
-                });
-            } catch (error) {
-                console.error("lottie.loadAnimation() 初始化异常：", error);
-                animation = null;
-            }
+        if (icon) {
+            var mascotImage = document.createElement("img");
+            mascotImage.className = "mascot-image";
+            mascotImage.src = "团子小助手.png";
+            mascotImage.alt = "团子小助手";
+            icon.replaceChildren(mascotImage);
         }
 
         function showRandomMessage() {

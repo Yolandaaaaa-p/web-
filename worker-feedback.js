@@ -341,7 +341,8 @@
         records.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
         document.getElementById("recordCount").textContent = records.length + " 条"; document.getElementById("emptyState").hidden = records.length !== 0;
         records.forEach(function (record) {
-            var card = makeElement("article", "feedback-item"); var main = makeElement("div", "feedback-main");
+            var isReplied = Boolean(record.reply) || ["replied", "resolved", "closed"].indexOf(record.status) !== -1;
+            var card = makeElement("article", "feedback-item " + (isReplied ? "feedback-replied" : "feedback-pending")); var main = makeElement("div", "feedback-main");
             main.append(makeElement("span", "feedback-category-tag", record.category || "未分类"), makeElement("p", "feedback-content", record.content));
             var reply = makeElement("div", "admin-reply"); reply.append(makeElement("strong", "", "管理员回复"), makeElement("p", record.reply ? "" : "waiting-reply", record.reply || "暂未回复，我们会尽快处理。"));
             card.append(main, reply); list.appendChild(card);
