@@ -1,6 +1,6 @@
 /* 筛选控件白色外盒：仅作用于 .filter-section 内的直接控件容器。 */
 .filter-section .filter-bar {
-    padding: 24px 32px;
+    padding: 16px 24px;
     overflow: hidden;
     border-radius: 16px;
     background-color: #ffffff;
@@ -38,18 +38,18 @@
    ================================================ */
 .filter-section {
     background-color: #f8f4ef;   /* 比白色深一丁点的暖灰，与浅米色协调 */
-    padding: 28px 0;
+    padding: 20px 0;
     margin-bottom: 0;
     border-bottom: 0;
     box-shadow: none;
 }
 
-/* filter-bar 使用 flex 换行布局，子项自动排列 */
+/* 桌面端将五项条件与操作按钮组合成完整的一行。 */
 .filter-bar {
-    display: flex;
-    flex-wrap: wrap;              /* 空间不够时折行 */
-    align-items: flex-end;        /* 底部对齐，让标签和下拉/输入/按钮底边齐平 */
-    gap: 16px 24px;               /* 行间距 16px，列间距 24px */
+    display: grid;
+    grid-template-columns: repeat(5, minmax(96px, 1fr)) auto;
+    align-items: end;
+    gap: 14px;
 }
 
 /* 单个筛选项（label + 控件） */
@@ -57,6 +57,7 @@
     display: flex;
     flex-direction: column;       /* label 在上，控件在下 */
     gap: 6px;
+    min-width: 0;
 }
 
 /* 筛选项的 label 文字 */
@@ -75,7 +76,8 @@
     font-size: 14px;
     background-color: #fff;
     color: #333;
-    min-width: 130px;             /* 给控件一个最小宽度，整齐 */
+    min-width: 0;
+    width: 100%;
     outline: none;                /* 去掉默认聚焦蓝框，自定义 */
     transition: border-color 0.2s;
 }
@@ -93,12 +95,13 @@
     margin: 0;
 }
 
-/* 筛选按钮容器：把按钮组推到右侧 */
+/* 操作组紧随“最高要求年龄”输入框，保持同一行底部对齐。 */
 .filter-actions {
     flex-direction: row;
     align-items: center;
     gap: 10px;
-    margin-left: auto;            /* 把自己推到 flex 容器的右侧 */
+    margin-left: 0;
+    width: max-content;
 }
 
 /* 重置按钮 */
@@ -129,7 +132,7 @@
 .sort-btn-wrapper {
     position: relative;
     display: inline-block;
-    margin-left: 10px;
+    margin-left: 0;
 }
 
 .filter-btn {
@@ -251,14 +254,49 @@
 /* ---------- 单张人员卡片 ---------- */
 .worker-card {
     position: relative;
-    background-color: #fefaf5;       /* 极浅暖色，同首页特色卡片 */
-    border-radius: 16px;
+    overflow: visible;
+    background-color: #ffffff;
+    background-image:
+        linear-gradient(rgba(230, 126, 34, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230, 126, 34, 0.05) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border-radius: 12px 12px 0 0;
     padding: 28px 20px 24px;
     text-align: center;
     box-shadow: 0 2px 10px rgba(0,0,0,0.04);
     transition: transform 0.3s, box-shadow 0.3s;
     /* 出场动画：复用主页的 fadeInUp，让卡片加载时也优雅滑入 */
     animation: fadeInUp 0.6s ease both;
+}
+
+.worker-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 100%;
+    height: 6px;
+    pointer-events: none;
+    background-image: radial-gradient(circle at 50% 100%, transparent 3px, #ffffff 3.5px);
+    background-size: 10px 6px;
+    background-repeat: repeat-x;
+}
+
+.ribbon-badge {
+    position: absolute;
+    top: 12px;
+    right: -28px;
+    z-index: 10;
+    width: 100px;
+    padding: 4px 0;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, #FF6B6B 0%, #E63946 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    pointer-events: none;
 }
 
 .btn-delete-publish {
@@ -304,14 +342,41 @@
 
 /* 头像 — 超大 emoji */
 /* 真人头像：圆形裁剪，保证人脸比例正常不变形 */
-.person-avatar {
-    width: 80px;               /* 固定宽度 */
-    height: 80px;              /* 固定高度，与宽一致实现正方形 */
-    border-radius: 50%;        /* 50% 圆角 = 正圆形 */
-    object-fit: cover;         /* 裁切多余部分，防止图片拉伸变形 */
-    display: inline-block;     /* 行内块级，便于居中等外部布局 */
+.avatar-wrapper {
+    position: relative !important;
+    display: inline-block !important;
+    width: 80px;
+    height: 80px;
     margin-bottom: 12px;
-    border: 3px solid #f0e0d0; /* 浅暖色边框，增加精致感 */
+    line-height: 0;
+}
+
+.avatar-img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 3px solid #ffffff;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.verified-badge {
+    position: absolute !important;
+    right: 0 !important;
+    bottom: 2px !important;
+    z-index: 2 !important;
+    width: 18px !important;
+    height: 18px !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 50% !important;
+    background-color: #4CAF50 !important;
+    color: #ffffff !important;
+    text-align: center !important;
+    line-height: 18px !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+    pointer-events: none;
 }
 
 /* 姓名 + 年龄 */
@@ -350,14 +415,27 @@
 
 /* 元数据行：小区 + 上班时间 + 从业年限 */
 .worker-meta {
-    font-size: 13px;
-    color: #777;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
     margin-bottom: 10px;
-    line-height: 1.6;
+}
+
+.info-tag {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background-color: rgba(255, 165, 0, 0.08);
+    color: #e67e22;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 /* 个人优势 */
 .worker-strength {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #eedbc5;
     font-size: 13px;
     color: #888;
     line-height: 1.6;
@@ -424,7 +502,7 @@
    长辈模式适配（继承首页 .elder-mode 样式）
    ================================================ */
 /* 长辈模式下头像适当放大，方便视力不好的长辈辨认 */
-body.elder-mode .person-avatar {
+body.elder-mode .avatar-wrapper {
     width: 110px !important;
     height: 110px !important;
 }
@@ -479,6 +557,17 @@ body.elder-mode .filter-item input[type="number"] {
 
 body.elder-mode .btn-reset {
     font-size: 18px !important;
+}
+
+@media (max-width: 1000px) {
+    .filter-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .filter-actions {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
 }
 
 /* ================================================
@@ -668,6 +757,10 @@ body.elder-mode .booking-confirm {
         grid-template-columns: repeat(2, 1fr);  /* 平板：两列 */
     }
 
+    .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     /* 筛选区域在小屏上按钮换行 */
     .filter-actions {
         margin-left: 0;
@@ -685,6 +778,10 @@ body.elder-mode .booking-confirm {
         min-width: 100%;
     }
 
+    .filter-bar {
+        grid-template-columns: 1fr;
+    }
+
     .booking-dialog {
         padding: 30px 20px 24px;
     }
@@ -697,4 +794,34 @@ body.elder-mode .booking-confirm {
     .booking-confirm {
         width: 100%;
     }
+}
+
+/* 卡片细节覆盖：全局玻璃卡片规则使用了 !important，因此此处提高选择器优先级。 */
+.worker-grid .worker-card {
+    background-color: #ffffff !important;
+    background-image:
+        linear-gradient(rgba(230, 126, 34, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230, 126, 34, 0.05) 1px, transparent 1px) !important;
+    background-size: 16px 16px !important;
+}
+
+.worker-grid .worker-card .worker-meta {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+}
+
+.worker-grid .worker-card .info-tag {
+    display: inline-block !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    background-color: rgba(255, 165, 0, 0.08) !important;
+    color: #e67e22 !important;
+    font-size: 12px !important;
+}
+
+.worker-grid .worker-card .avatar-wrapper {
+    position: relative !important;
+    display: inline-block !important;
 }

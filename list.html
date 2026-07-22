@@ -11,11 +11,7 @@
                 localStorage.removeItem('role');
                 localStorage.removeItem('isLoggedIn');
                 localStorage.removeItem('userInfo');
-                document.write('<style>body.force-employer-login > *:not(.login-modal) { display: none !important; }</style>');
-                document.addEventListener('DOMContentLoaded', function () {
-                    document.body.classList.add('force-employer-login');
-                });
-                alert('账号身份与当前页面不符，请使用雇主账号重新登录！');
+                window.location.replace('worker-index.html');
             }
         })();
     </script>
@@ -188,30 +184,34 @@
         <div class="booking-dialog" role="document">
             <button type="button" class="booking-close" data-modal-close aria-label="关闭预约弹窗">&times;</button>
 
-            <div class="booking-header">
-                <span class="booking-icon" aria-hidden="true">🤝</span>
-                <h2 id="bookingModalTitle">预约线下面谈</h2>
-                <p>请选择您期望的面谈时间与地点</p>
-                <p id="bookingWorkerInfo" class="booking-worker-info"></p>
+            <div class="modal-header-bg">
+                <div class="booking-header">
+                    <span class="booking-icon" aria-hidden="true">🤝</span>
+                    <h2 id="bookingModalTitle">预约线下面谈</h2>
+                    <p>请选择您期望的面谈时间与地点</p>
+                    <p id="bookingWorkerInfo" class="booking-worker-info"></p>
+                </div>
             </div>
 
-            <div class="booking-form">
-                <div class="booking-field">
-                    <label for="bookingTime">面谈时间 <span class="required">*</span></label>
-                    <input type="datetime-local" id="bookingTime">
+            <div class="modal-body-form">
+                <div class="booking-form">
+                    <div class="booking-field">
+                        <label for="bookingTime"><img src="微笑日历.jpg" class="form-label-icon" alt="">面谈时间 <span class="required">*</span></label>
+                        <input type="datetime-local" id="bookingTime">
+                    </div>
+
+                    <div class="booking-field">
+                        <label for="bookingLocation"><img src="咖啡杯.jpg" class="form-label-icon" alt="">面谈地点 <span class="required">*</span></label>
+                        <input type="text" id="bookingLocation" placeholder="请输入详细面谈地址（如：阳光小区南门咖啡厅）">
+                    </div>
+
+                    <p id="bookingError" class="booking-error" aria-live="polite"></p>
                 </div>
 
-                <div class="booking-field">
-                    <label for="bookingLocation">面谈地点 <span class="required">*</span></label>
-                    <input type="text" id="bookingLocation" placeholder="请输入详细面谈地址（如：阳光小区南门咖啡厅）">
+                <div class="booking-actions">
+                    <button type="button" id="bookingCancel" class="booking-cancel">取消</button>
+                    <button type="button" id="bookingConfirm" class="booking-confirm">确认提交</button>
                 </div>
-
-                <p id="bookingError" class="booking-error" aria-live="polite"></p>
-            </div>
-
-            <div class="booking-actions">
-                <button type="button" id="bookingCancel" class="booking-cancel">取消</button>
-                <button type="button" id="bookingConfirm" class="booking-confirm">确认提交</button>
             </div>
         </div>
     </div>
@@ -340,8 +340,12 @@
             );
             return `
                 <div class="worker-card">
-                    <!-- 真人头像：使用 <img> 标签加载外部图片，圆形裁剪由 CSS .person-avatar 控制 -->
-                    <img src="${worker.avatar}" alt="${worker.name}" class="person-avatar" loading="lazy" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(worker.name)}&background=random&color=fff';">
+                    <div class="ribbon-badge">平台严选</div>
+                    <!-- 真人头像及实名认证徽章 -->
+                    <div class="avatar-wrapper">
+                        <img src="${worker.avatar}" alt="${worker.name}" class="avatar-img" loading="lazy" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(worker.name)}&background=random&color=fff';">
+                        <span class="verified-badge" aria-label="实名认证">✓</span>
+                    </div>
                     <!-- 姓名 + 年龄 -->
                     <h3 class="worker-name">${worker.name} <span class="worker-age">${worker.age} 岁</span></h3>
                     <!-- 服务类型 -->
@@ -350,7 +354,9 @@
                     <p class="worker-rate">💰 <strong>${worker.hourlyRate} 元/时</strong></p>
                     <!-- 新字段：居住小区 + 上班时间 + 从业年限 -->
                     <p class="worker-meta">
-                        🏠 ${worker.community} &nbsp;|&nbsp; 🕐 ${worker.workTime} &nbsp;|&nbsp; 📅 ${worker.yearsExp} 年经验
+                        <span class="info-tag">🏠 ${worker.community}</span>
+                        <span class="info-tag">🕐 ${worker.workTime}</span>
+                        <span class="info-tag">📅 ${worker.yearsExp} 年经验</span>
                     </p>
                     <!-- 个人优势 -->
                     <p class="worker-strength">⭐ ${worker.strengths}</p>

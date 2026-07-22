@@ -196,9 +196,25 @@
         list.appendChild(makeElement("div", "record-empty", text));
     }
     function createTransactionCard(transaction, isHistory) {
-        var reviewed = transactionHasReview(transaction); var card = makeElement("article", "transaction-card");
-        var icon = makeElement("div", "transaction-icon", isHistory ? "✓" : "⌛"); var body = makeElement("div", "transaction-body");
-        body.append(makeElement("h3", "", transaction.auntName), makeElement("p", "transaction-detail", transaction.serviceType + " · " + formatTime(transaction.serviceTime) + (transaction.bookingLocation ? " · " + transaction.bookingLocation : "")));
+        var reviewed = transactionHasReview(transaction);
+        var stateClass = transaction.status === "failed" ? "status-failed"
+            : transaction.status === "pending" ? "status-waiting"
+            : "status-success";
+        var card = makeElement("article", "transaction-card " + stateClass);
+        var serviceType = String(transaction.serviceType || "");
+        var serviceIcon = serviceType.indexOf("保洁") !== -1 ? "🧹"
+            : serviceType.indexOf("做饭") !== -1 ? "🍳"
+            : serviceType.indexOf("带娃") !== -1 ? "🍼"
+            : "📝";
+        var icon = makeElement("div", "transaction-icon", serviceIcon); var body = makeElement("div", "transaction-body");
+        var title = makeElement("h3", "", transaction.auntName);
+        title.appendChild(makeElement("span", "service-tag", transaction.serviceType || "家政服务"));
+        var schedule = makeElement("div", "transaction-schedule");
+        schedule.appendChild(makeElement("span", "transaction-time", "🕒 " + formatTime(transaction.serviceTime)));
+        if (transaction.bookingLocation) {
+            schedule.appendChild(makeElement("span", "transaction-location", "📍 " + transaction.bookingLocation));
+        }
+        body.append(title, schedule);
         var action = makeElement("div", "transaction-action");
         var labels = { pending: "等待中", success: "预约成功", failed: "预约失败", completed: "交易完成" };
         action.appendChild(makeElement("span", "order-status " + transaction.status, labels[transaction.status] || "交易完成"));

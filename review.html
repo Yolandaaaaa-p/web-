@@ -11,11 +11,7 @@
                 localStorage.removeItem('role');
                 localStorage.removeItem('isLoggedIn');
                 localStorage.removeItem('userInfo');
-                document.write('<style>body.force-employer-login > *:not(.login-modal) { display: none !important; }</style>');
-                document.addEventListener('DOMContentLoaded', function () {
-                    document.body.classList.add('force-employer-login');
-                });
-                alert('账号身份与当前页面不符，请使用雇主账号重新登录！');
+                window.location.replace('worker-index.html');
             }
         })();
     </script>
@@ -143,10 +139,38 @@
         }
 
         .review-card {
+            position: relative;
+            overflow: hidden;
             padding: 20px;
             border: 1px solid #f0e4d8;
             border-radius: 14px;
             background: #fffaf5;
+            transition: all 0.3s ease;
+        }
+
+        .review-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        .review-card::after {
+            content: '”';
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            z-index: 0;
+            color: #e67e22;
+            opacity: 0.1;
+            font-family: serif;
+            font-size: 120px;
+            font-weight: bold;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .review-card > * {
+            position: relative;
+            z-index: 1;
         }
 
         .review-card-actions {
@@ -203,8 +227,36 @@
 
         .review-stars {
             color: #f5a623;
-            letter-spacing: 1px;
+            display: flex;
+            gap: 2px;
             white-space: nowrap;
+            text-shadow: 0 2px 4px rgba(245, 166, 35, 0.4);
+        }
+
+        .review-star {
+            position: relative;
+            display: inline-block;
+            border-radius: 50%;
+            font-size: 20px;
+            line-height: 1;
+            transition: all 0.3s ease;
+        }
+
+        .review-star::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(245, 166, 35, 0.75);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .review-star:hover::after {
+            animation: star-ripple-glow 0.75s ease-out;
         }
 
         .review-target {
@@ -215,8 +267,13 @@
         }
 
         .review-content {
-            color: #666;
-            line-height: 1.8;
+            margin-top: 12px;
+            padding: 12px 16px;
+            border: 1px solid rgba(230, 126, 34, 0.05);
+            border-radius: 8px;
+            background-color: #fdfaf6;
+            color: #555;
+            line-height: 1.6;
             overflow-wrap: anywhere;
             white-space: pre-wrap;
         }
@@ -537,7 +594,13 @@
                     createTextElement("div", "review-author-name", employer.name),
                     createTextElement("div", "review-date", review.date)
                 );
-                const stars = createTextElement("div", "review-stars", "★".repeat(review.stars) + "☆".repeat(5 - review.stars));
+                const stars = document.createElement("div");
+                stars.className = "review-stars";
+                for (let starIndex = 1; starIndex <= 5; starIndex += 1) {
+                    const star = createTextElement("span", "review-star", starIndex <= review.stars ? "★" : "☆");
+                    star.setAttribute("aria-hidden", "true");
+                    stars.appendChild(star);
+                }
                 authorRow.append(avatar, meta, stars);
                 card.append(
                     authorRow,

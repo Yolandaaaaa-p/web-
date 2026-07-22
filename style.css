@@ -301,6 +301,17 @@ body {
     }
 }
 
+@keyframes star-ripple-glow {
+    0% {
+        opacity: 0.72;
+        transform: translate(-50%, -50%) scale(0.35);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.4);
+    }
+}
+
 /* ---------- 通用容器（居中 + 最大宽度） ---------- */
 .container {
     max-width: 1100px;   /* 内容区最大宽 1100px，大屏上不会拉得太散 */
@@ -1061,6 +1072,8 @@ body.login-locked {
 
 /* 单个特色卡片 */
 .feature-card {
+    position: relative;
+    overflow: hidden;
     background-color: #fefaf5;   /* 极浅暖色背景 */
     padding: 36px 20px;
     border-radius: 16px;         /* 卡片四个角圆润 */
@@ -1069,6 +1082,25 @@ body.login-locked {
     box-shadow: 0 2px 10px rgba(0,0,0,0.04);
     /* ---- 出场动画 ---- */
     animation: fadeInUp 0.6s ease both;  /* 动画持续 0.6s */
+}
+
+.feature-card::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+    z-index: 0;
+    width: 120px;
+    height: 120px;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23e67e22' stroke-width='3' stroke-linecap='round' opacity='.12'%3E%3Cpath d='M8 94C34 77 53 58 82 12'/%3E%3Cpath d='M34 76C17 72 12 57 16 45c15 4 23 15 18 31Z'/%3E%3Cpath d='M53 57c2-17 14-25 27-26 1 15-9 26-27 26Z'/%3E%3C/g%3E%3Cg fill='%23f0a15b' opacity='.14'%3E%3Cellipse cx='25' cy='61' rx='7' ry='13' transform='rotate(-36 25 61)'/%3E%3Cellipse cx='67' cy='39' rx='7' ry='13' transform='rotate(38 67 39)'/%3E%3Ccircle cx='84' cy='18' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.feature-card > * {
+    position: relative;
+    z-index: 1;
 }
 
 /* 四个卡片的交错延迟：第一张无延迟，第二、三、四张依次延迟 0.15s */
