@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="style.css">
     <!-- 当前页专属样式 -->
     <link rel="stylesheet" href="list.css">
+    <link rel="stylesheet" href="booking-modal.css">
     <script>
         try {
             if (localStorage.getItem("isElderlyMode") === "true") {
@@ -164,6 +165,39 @@
     </footer>
     </div>
 
+    <!-- =================== 线下面谈预约模态框 =================== -->
+    <div id="bookingModal" class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle" aria-hidden="true">
+        <div class="booking-backdrop" data-modal-close></div>
+        <div class="booking-dialog" role="document">
+            <button type="button" class="booking-close" data-modal-close aria-label="关闭预约弹窗">&times;</button>
+            <div class="modal-header-bg">
+                <div class="booking-header">
+                    <span class="booking-icon" aria-hidden="true">🤝</span>
+                    <h2 id="bookingModalTitle">预约线下面谈</h2>
+                    <p>请选择您期望的面谈时间与地点</p>
+                    <p id="bookingWorkerInfo" class="booking-worker-info"></p>
+                </div>
+            </div>
+            <div class="modal-body-form">
+                <div class="booking-form">
+                    <div class="booking-field">
+                        <label for="bookingTime"><img src="微笑日历.jpg" class="form-label-icon" alt="">面谈时间 <span class="required">*</span></label>
+                        <input type="datetime-local" id="bookingTime">
+                    </div>
+                    <div class="booking-field">
+                        <label for="bookingLocation"><img src="咖啡杯.jpg" class="form-label-icon" alt="">面谈地点 <span class="required">*</span></label>
+                        <input type="text" id="bookingLocation" placeholder="请输入详细面谈地址（如：阳光小区南门咖啡厅）">
+                    </div>
+                    <p id="bookingError" class="booking-error" aria-live="polite"></p>
+                </div>
+                <div class="booking-actions">
+                    <button type="button" id="bookingCancel" class="booking-cancel">取消</button>
+                    <button type="button" id="bookingConfirm" class="booking-confirm">确认提交</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
         <div class="login-card">
             <div class="login-brand" aria-hidden="true">🏡</div>
@@ -212,7 +246,9 @@
     <!-- =================== 数据源 =================== -->
     <script src="data.js"></script>
     <script src="auntie-store.js"></script>
+    <script src="favorite-store.js"></script>
     <script src="mock-reviews.js"></script>
+    <script src="booking-modal.js"></script>
 
     <!-- =================== JavaScript =================== -->
     <script>
@@ -231,9 +267,9 @@
     }
 
     // 全站唯一数据源：首次进入会自动迁移旧 auntiesData 并补齐默认数据。
-    let allWorkers = window.AuntieStore.getAll(serviceData).filter(function (auntie) {
+    let allWorkers = window.FavoriteStore.hydrate(window.AuntieStore.getAll(serviceData).filter(function (auntie) {
         return auntie && String(auntie.name || "").trim() !== "陈桂芳";
-    });
+    }), readCurrentUser());
     let isSortedByRating = sessionStorage.getItem("auntList.isSortedByRating") === "true";
     let originalAuntsData = JSON.parse(JSON.stringify(allWorkers));
     let savedScrollPosition = 0;
@@ -287,8 +323,14 @@
             );
             return `
                 <div class="worker-card">
-                    <!-- 真人头像：使用 <img> 标签加载外部图片，圆形裁剪由 CSS .person-avatar 控制 -->
-                    <img src="${worker.avatar}" alt="${worker.name}" class="person-avatar" loading="lazy" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(worker.name)}&background=random&color=fff';">
+                    <button type="button" class="favorite-btn is-initialized${worker.isFavorited ? " active" : ""}" aria-label="${worker.isFavorited ? "取消收藏" : "收藏"} ${worker.name}" aria-pressed="${Boolean(worker.isFavorited)}" data-worker-id="${worker.id}">
+                        <span class="heart-emoji" aria-hidden="true">💖</span>
+                    </button>
+                    <!-- 真人头像及实名认证徽章 -->
+                    <div class="avatar-wrapper">
+                        <img src="${worker.avatar}" alt="${worker.name}" class="avatar-img" loading="lazy" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(worker.name)}&background=random&color=fff';">
+                        <span class="verified-badge" aria-label="实名认证">✓</span>
+                    </div>
                     <!-- 姓名 + 年龄 -->
                     <h3 class="worker-name">${worker.name} <span class="worker-age">${worker.age} 岁</span></h3>
                     <!-- 服务类型 -->
@@ -297,11 +339,13 @@
                     <p class="worker-rate">💰 <strong>${worker.hourlyRate} 元/时</strong></p>
                     <!-- 新字段：居住小区 + 上班时间 + 从业年限 -->
                     <p class="worker-meta">
-                        🏠 ${worker.community} &nbsp;|&nbsp; 🕐 ${worker.workTime} &nbsp;|&nbsp; 📅 ${worker.yearsExp} 年经验
+                        <span class="info-tag">🏠 ${worker.community}</span>
+                        <span class="info-tag">🕐 ${worker.workTime}</span>
+                        <span class="info-tag">📅 ${worker.yearsExp} 年经验</span>
                     </p>
                     <!-- 个人优势 -->
                     <p class="worker-strength">⭐ ${worker.strengths}</p>
-                    <!-- 服务者端仅保留评价入口，不提供预约操作 -->
+                    <!-- 评价按钮 -->
                     <div class="worker-actions">
                         <a class="btn-review" href="worker-review.html?id=${encodeURIComponent(worker.id)}&name=${encodeURIComponent(worker.name)}">查看评价</a>
                     </div>
@@ -502,6 +546,37 @@
 
         // 使用事件委托处理动态生成的评价与删除按钮
         document.getElementById("workerGrid").addEventListener("click", function (event) {
+            const favoriteButton = event.target.closest(".favorite-btn");
+            if (favoriteButton) {
+                event.stopPropagation();
+                const workerId = favoriteButton.dataset.workerId;
+                const worker = allWorkers.find(function (item) { return String(item.id) === String(workerId); });
+                if (!worker) return;
+                const previousState = Boolean(worker.isFavorited);
+                const nextState = !previousState;
+
+                worker.isFavorited = nextState;
+                originalAuntsData.forEach(function (item) {
+                    if (String(item.id) === String(workerId)) item.isFavorited = nextState;
+                });
+                favoriteButton.classList.remove("is-initialized");
+                favoriteButton.classList.toggle("active", nextState);
+                favoriteButton.setAttribute("aria-pressed", String(nextState));
+                favoriteButton.setAttribute("aria-label", `${nextState ? "取消收藏" : "收藏"} ${worker.name}`);
+
+                window.FavoriteStore.setFavorite(readCurrentUser(), workerId, nextState).catch(function () {
+                    worker.isFavorited = previousState;
+                    originalAuntsData.forEach(function (item) {
+                        if (String(item.id) === String(workerId)) item.isFavorited = previousState;
+                    });
+                    favoriteButton.classList.toggle("active", previousState);
+                    favoriteButton.setAttribute("aria-pressed", String(previousState));
+                    favoriteButton.setAttribute("aria-label", `${previousState ? "取消收藏" : "收藏"} ${worker.name}`);
+                    alert("操作失败，请重试");
+                });
+                return;
+            }
+
             const reviewLink = event.target.closest(".btn-review");
             if (reviewLink) {
                 saveListScrollPosition();

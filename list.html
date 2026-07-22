@@ -264,6 +264,7 @@
     <!-- =================== 数据源 =================== -->
     <script src="data.js"></script>
     <script src="auntie-store.js"></script>
+    <script src="favorite-store.js"></script>
     <script src="mock-reviews.js"></script>
     <script src="booking-modal.js"></script>
 
@@ -284,9 +285,9 @@
     }
 
     // 全站唯一数据源：首次进入会自动迁移旧 auntiesData 并补齐默认数据。
-    let allWorkers = window.AuntieStore.getAll(serviceData).filter(function (auntie) {
+    let allWorkers = window.FavoriteStore.hydrate(window.AuntieStore.getAll(serviceData).filter(function (auntie) {
         return auntie && String(auntie.name || "").trim() !== "陈桂芳";
-    });
+    }), readCurrentUser());
     let isSortedByRating = sessionStorage.getItem("auntList.isSortedByRating") === "true";
     let originalAuntsData = JSON.parse(JSON.stringify(allWorkers));
     let savedScrollPosition = 0;
@@ -340,7 +341,9 @@
             );
             return `
                 <div class="worker-card">
-                    <div class="ribbon-badge">平台严选</div>
+                    <button type="button" class="favorite-btn is-initialized${worker.isFavorited ? " active" : ""}" aria-label="${worker.isFavorited ? "取消收藏" : "收藏"} ${worker.name}" aria-pressed="${Boolean(worker.isFavorited)}" data-worker-id="${worker.id}">
+                        <span class="heart-emoji" aria-hidden="true">💖</span>
+                    </button>
                     <!-- 真人头像及实名认证徽章 -->
                     <div class="avatar-wrapper">
                         <img src="${worker.avatar}" alt="${worker.name}" class="avatar-img" loading="lazy" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(worker.name)}&background=random&color=fff';">
@@ -562,6 +565,37 @@
 
         // 使用事件委托处理动态生成的预约按钮
         document.getElementById("workerGrid").addEventListener("click", function (event) {
+            const favoriteButton = event.target.closest(".favorite-btn");
+            if (favoriteButton) {
+                event.stopPropagation();
+                const workerId = favoriteButton.dataset.workerId;
+                const worker = allWorkers.find(function (item) { return String(item.id) === String(workerId); });
+                if (!worker) return;
+                const previousState = Boolean(worker.isFavorited);
+                const nextState = !previousState;
+
+                worker.isFavorited = nextState;
+                originalAuntsData.forEach(function (item) {
+                    if (String(item.id) === String(workerId)) item.isFavorited = nextState;
+                });
+                favoriteButton.classList.remove("is-initialized");
+                favoriteButton.classList.toggle("active", nextState);
+                favoriteButton.setAttribute("aria-pressed", String(nextState));
+                favoriteButton.setAttribute("aria-label", `${nextState ? "取消收藏" : "收藏"} ${worker.name}`);
+
+                window.FavoriteStore.setFavorite(readCurrentUser(), workerId, nextState).catch(function () {
+                    worker.isFavorited = previousState;
+                    originalAuntsData.forEach(function (item) {
+                        if (String(item.id) === String(workerId)) item.isFavorited = previousState;
+                    });
+                    favoriteButton.classList.toggle("active", previousState);
+                    favoriteButton.setAttribute("aria-pressed", String(previousState));
+                    favoriteButton.setAttribute("aria-label", `${previousState ? "取消收藏" : "收藏"} ${worker.name}`);
+                    alert("操作失败，请重试");
+                });
+                return;
+            }
+
             const reviewLink = event.target.closest(".btn-review");
             if (reviewLink) {
                 saveListScrollPosition();

@@ -269,26 +269,37 @@
         catch (error) { window.alert("订单状态保存失败，请检查浏览器存储空间。"); return false; }
     }
     function createOrderCard(reference) {
-        var order = reference.order; var card = makeElement("article", "transaction-card");
-        var icon = document.createElement("img");
-        icon.className = "transaction-icon employer-order-avatar";
-        icon.src = order.employerAvatar || defaultEmployerAvatar(order.employerName);
-        icon.alt = normalizeEmployerName(order.employerName) + "的头像";
-        icon.addEventListener("error", function () { icon.src = defaultEmployerAvatar(order.employerName); }, { once: true });
+        var order = reference.order;
+        var stateClass = order.status === "failed" ? "status-failed"
+            : order.status === "pending" ? "status-waiting"
+            : "status-success";
+        var card = makeElement("article", "transaction-card worker-order-card " + stateClass);
+        var serviceType = String(order.serviceType || "家政服务");
+        var serviceIcon = serviceType.indexOf("保洁") !== -1 ? "🧹"
+            : serviceType.indexOf("做饭") !== -1 ? "🍳"
+            : serviceType.indexOf("带娃") !== -1 || serviceType.indexOf("育儿") !== -1 ? "🍼"
+            : "📝";
+        var icon = makeElement("div", "transaction-icon worker-order-icon", serviceIcon);
+        icon.setAttribute("aria-label", serviceType);
         var body = makeElement("div", "transaction-body");
-        body.appendChild(makeElement("h3", "", (order.employerName || "雇主") + " · " + maskPhone(reference.employerPhone)));
-        var details = makeElement("div", "worker-order-details");
-        var time = makeElement("div", ""); time.append(makeElement("strong", "", "预约时间："), document.createTextNode(formatTime(order.serviceTime)));
-        var address = makeElement("div", ""); address.append(makeElement("strong", "", "详细地址："), document.createTextNode(order.bookingLocation || "雇主暂未填写"));
-        details.append(time, address); body.appendChild(details);
+        var title = makeElement("h3", "", (order.employerName || "雇主") + " · " + maskPhone(reference.employerPhone));
+        title.appendChild(makeElement("span", "service-tag", serviceType));
+        var details = makeElement("div", "transaction-schedule worker-order-schedule");
+        details.append(
+            makeElement("span", "transaction-time", "🕒 " + formatTime(order.serviceTime)),
+            makeElement("span", "transaction-location", "📍 " + (order.bookingLocation || "雇主暂未填写"))
+        );
+        body.append(title, details);
         var action = makeElement("div", "transaction-action");
+        var statusClass = order.status === "failed" ? "failed" : order.status === "pending" ? "pending" : "success";
+        action.appendChild(makeElement("span", "order-status " + statusClass, STATUS_LABELS[order.status] || "交易完成"));
         if (order.status === "pending") {
             var accept = makeElement("button", "worker-accept-button", "同意"); accept.type = "button";
             var reject = makeElement("button", "worker-reject-button", "婉拒"); reject.type = "button";
             accept.addEventListener("click", function () { if (updateOrderStatus(reference, "success")) { window.alert("已同意预约，状态已更新为“预约成功”。"); renderOrders(); } });
             reject.addEventListener("click", function () { if (updateOrderStatus(reference, "failed")) { window.alert("已婉拒预约，状态已更新为“预约失败”。"); renderOrders(); } });
             action.append(accept, reject);
-        } else action.appendChild(makeElement("span", "order-status " + order.status, STATUS_LABELS[order.status] || "状态待确认"));
+        }
         card.append(icon, body, action);
         if (order.comment) {
             var reviewBlock = makeElement("div", "worker-order-review");

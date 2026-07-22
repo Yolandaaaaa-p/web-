@@ -282,21 +282,92 @@
     background-repeat: repeat-x;
 }
 
-.ribbon-badge {
+.favorite-btn {
     position: absolute;
-    top: 12px;
-    right: -28px;
+    top: 16px;
+    right: 16px;
     z-index: 10;
-    width: 100px;
-    padding: 4px 0;
-    transform: rotate(45deg);
-    background: linear-gradient(135deg, #FF6B6B 0%, #E63946 100%);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    color: #fff;
-    font-size: 10px;
-    font-weight: bold;
-    text-align: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.favorite-btn::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 2px solid rgba(255, 105, 180, 0.55);
+    border-radius: inherit;
+    opacity: 0;
     pointer-events: none;
+}
+
+.favorite-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(255, 105, 180, 0.22);
+}
+
+.favorite-btn:focus-visible {
+    outline: 2px solid #FF69B4;
+    outline-offset: 3px;
+}
+
+.heart-emoji {
+    font-size: 18px;
+    line-height: 1;
+    user-select: none;
+    filter: grayscale(100%) opacity(0.4);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.favorite-btn.active {
+    animation: heart-burst 0.6s ease-out forwards;
+}
+
+.favorite-btn.is-initialized.active {
+    animation: none;
+}
+
+.favorite-btn.is-initialized.active::before {
+    animation: none;
+}
+
+.favorite-btn.active::before {
+    animation: heart-ring 0.6s ease-out forwards;
+}
+
+.favorite-btn.active .heart-emoji {
+    filter: grayscale(0%) opacity(1);
+    transform: scale(1.2);
+}
+
+@keyframes heart-burst {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    45% {
+        transform: scale(1.12);
+        box-shadow: 0 0 0 8px rgba(255, 105, 180, 0.18);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+}
+
+@keyframes heart-ring {
+    0% { transform: scale(0.6); opacity: 0.75; }
+    100% { transform: scale(1.65); opacity: 0; }
 }
 
 .btn-delete-publish {
